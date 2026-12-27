@@ -29,9 +29,28 @@ Open an area, press Walk here, then VR mode.
 
 ## Where saved work is kept
 
-Designs, vendors and history are kept in each visitor's own browser. They are not shared between people or devices, and clearing browser data removes them. Use "Save a backup" at the bottom of the home page to keep a copy or move it.
+Unless you connect a shared database, designs, vendors and history are kept in each visitor's own browser. They are not shared between people or devices, and clearing browser data removes them. Use "Save a backup" at the bottom of the home page to keep a copy or move it.
 
-Designing together (shared designs, live names, moving items, walking side by side) is built in but switched off here, because it needs a live database. To turn it on, provide `db` (`collection(name).onSnapshot`, `doc(path).set`, `doc(path).delete`), `room` (`presence`, `onPeers`) and `user` (`me`, `profiles`) through `window.claude.use(name)` before `js/app.js` loads.
+Prices are always kept on the device only.
+
+## Live meetings and designing together
+
+The site can share designs, votes and live positions through a free Firebase Realtime Database.
+
+1. In the Firebase console, create a project, then create a Realtime Database.
+2. Open its Rules tab and publish these rules:
+
+```
+{ "rules": { "studios": { "$room": {
+  ".read": "$room.length >= 16",
+  ".write": "$room.length >= 16"
+} } } }
+```
+
+3. In the studio, open Plan, then Meet on site. Paste the database address and press Connect.
+4. Press Copy invite link and send it to the people you want in.
+
+Anyone with the invite link can see and change that studio, vendor contacts included, so send it only to the team. Never put the link in this repository.
 
 ## What is where
 
@@ -39,6 +58,8 @@ Designing together (shared designs, live names, moving items, walking side by si
 |---|---|
 | `index.html` | Home screen, tools and styles |
 | `js/app.js` | Editing, walking, map, history, saving |
+| `js/plus.js`, `js/calc.js` | Visit rehearsal, photo, safety, sun and wind, budget, assistant, meetings |
+| `js/share.js` | Live sharing through Firebase |
 | `js/areas.js` | The eight areas and their equipment |
 | `js/items.js` | Branding items and ready concepts |
 | `js/kit.js`, `js/look.js`, `js/people.js` | 3D modelling, lighting and characters |
