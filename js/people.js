@@ -19,6 +19,7 @@ export function loadBody(id){return bodies[id]||=(async()=>{const[j]=await Promi
   const rest=j.bones.map(b=>({n:b[0],pa:b[1],p:new THREE.Vector3(b[2],b[3],b[4]),q:new THREE.Quaternion(b[5],b[6],b[7],b[8])})),map=moves.names.map(n=>/Caninus|Eye|[Ll]ip|Masseter|Mouth|Cheek|brow|Jaw|Tongue|Nose/.test(n)?-1:rest.findIndex(b=>b.n===n)),w=[],inv=rest.map((b,i)=>{const m=new THREE.Matrix4().compose(b.p,b.q,new THREE.Vector3(1,1,1));w[i]=b.pa<0?m:w[b.pa].clone().multiply(m);return w[i].clone().invert();});
   return{g,mats,rest,map,inv,h:j.h,lid:rest.findIndex(b=>b.n==='LEyeBlinkTop'),rid:rest.findIndex(b=>b.n==='REyeBlinkTop')};})().catch(e=>{delete bodies[id];throw e;});}
 let blobG=null,blobM=null;
+const ARM=/Clavicle|UpperArm|Forearm|Hand|Finger/;
 const Q=new THREE.Quaternion(),Q2=new THREE.Quaternion();
 export class Person{
   constructor(id,body){this.id=id;this.c=castOf(id);this.b=body;this.o=new THREE.Group();const s=new THREE.Group();s.scale.setScalar(.01);this.s=s;const bones=body.rest.map(r=>{const b=new THREE.Bone();b.position.copy(r.p);b.quaternion.copy(r.q);return b;});body.rest.forEach((r,i)=>(r.pa<0?s:bones[r.pa]).add(bones[i]));this.bones=bones;
@@ -28,11 +29,13 @@ export class Person{
     this.x=0;this.z=0;this.y=0;this.ry=0;this.t=Math.random()*9;this.clip='idle';this.old=null;this.k=1;this.rate=1;this.blink=2+Math.random()*4;const i=moves[this.c.g+'_idle'];this.hr=body.rest[0].p.y*.988/(i.p[1]/100);this.pose(0);}
   play(c,o={}){const once=!!o.once;if(this.clip===c&&!once)return;this.old=this.clip;this.ot=this.t;this.oOnce=this.once;this.clip=c;this.once=once;this.then=o.then||null;this.t=once?0:(o.t??Math.random()*3);this.k=0;}
   has(c){return moves[this.c.g+'_'+c];}
-  lay(c,t,w,once){const m=moves[this.c.g+'_'+c],N=m.n,f0=once?Math.min(t/m.d*N,N-1.001):((t/m.d*N)%N+N)%N,a=f0|0,b=once?Math.min(a+1,N-1):(a+1)%N,k=f0-a,r=m.r,B=this.bones,map=this.b.map;
-    for(const[j,o,an]of m.tr){const i=map[j];if(i<0)continue;const x=an?o+a*4:o;Q.set(r[x]/32767,r[x+1]/32767,r[x+2]/32767,r[x+3]/32767);if(an){const y=o+b*4;Q2.set(r[y]/32767,r[y+1]/32767,r[y+2]/32767,r[y+3]/32767);Q.slerp(Q2,k);}if(w>=1)B[i].quaternion.copy(Q).normalize();else B[i].quaternion.slerp(Q,w);}
-    const p=m.p,h=this.hr,R=B[0].position,X=(p[a*3]+(p[b*3]-p[a*3])*k)/100*h,Y=(p[a*3+1]+(p[b*3+1]-p[a*3+1])*k)/100*h,Z=(p[a*3+2]+(p[b*3+2]-p[a*3+2])*k)/100*h;if(w>=1)R.set(X,Y,Z);else{R.x+=(X-R.x)*w;R.y+=(Y-R.y)*w;R.z+=(Z-R.z)*w;}}
+  // armsOnly keeps a seated body in its chair while the hands clap
+  lay(c,t,w,once,armsOnly){const m=moves[this.c.g+'_'+c],N=m.n,f0=once?Math.min(t/m.d*N,N-1.001):((t/m.d*N)%N+N)%N,a=f0|0,b=once?Math.min(a+1,N-1):(a+1)%N,k=f0-a,r=m.r,B=this.bones,map=this.b.map;
+    for(const[j,o,an]of m.tr){const i=map[j];if(i<0||armsOnly&&!ARM.test(moves.names[j]))continue;const x=an?o+a*4:o;Q.set(r[x]/32767,r[x+1]/32767,r[x+2]/32767,r[x+3]/32767);if(an){const y=o+b*4;Q2.set(r[y]/32767,r[y+1]/32767,r[y+2]/32767,r[y+3]/32767);Q.slerp(Q2,k);}if(w>=1)B[i].quaternion.copy(Q).normalize();else B[i].quaternion.slerp(Q,w);}
+    if(armsOnly)return;const p=m.p,h=this.hr,R=B[0].position,X=(p[a*3]+(p[b*3]-p[a*3])*k)/100*h,Y=(p[a*3+1]+(p[b*3+1]-p[a*3+1])*k)/100*h,Z=(p[a*3+2]+(p[b*3+2]-p[a*3+2])*k)/100*h;if(w>=1)R.set(X,Y,Z);else{R.x+=(X-R.x)*w;R.y+=(Y-R.y)*w;R.z+=(Z-R.z)*w;}}
   pose(dt){this.t+=dt*this.rate;const m=moves[this.c.g+'_'+this.clip];if(this.once&&this.t>=m.d-.25){const f=this.then;this.play('idle');f?.();}
     if(this.k<1&&this.old){this.ot+=dt;this.k=Math.min(1,this.k+dt*4);this.lay(this.old,this.ot,1,this.oOnce);const e=this.k*this.k*(3-2*this.k);this.lay(this.clip,this.t,e,this.once);}else this.lay(this.clip,this.t,1,this.once);
+    if(this.arms>0)this.lay('clap',this.t+this.x,Math.min(1,this.arms),false,true);
     this.blink-=dt;if(this.blink<0)this.blink=2+Math.random()*4.5;}
   place(){this.o.position.set(this.x,this.y,this.z);this.o.rotation.y=this.ry;}
   dispose(){this.m.skeleton.dispose();this.o.parent?.remove(this.o);}
