@@ -79,8 +79,10 @@ function hisPane(){const p=prOf(cur.id),l=versOf(cur.id,p),d=nowItems();$('hiL')
 function homeHis(){const l=Object.entries(versions).sort((x,y)=>y[1].c-x[1].c).slice(0,14);$('hist').hidden=!l.length;const k=l.map(e=>e[0]+e[1].c).join();if($('hiR').dataset.k===k)return;$('hiR').dataset.k=k;$('hiR').innerHTML=l.map(([id,v])=>`<button class="hc" data-a="${esc(v.a)}">${thOf(v)}<b>${esc(nameOf(AREAS.find(a=>a.id===v.a)))}</b><span>${v.n?esc(v.n)+', ':''}${esc(whenV(v.c))}</span></button>`).join('');}
 function refresh(){home();plus?.changed();if(cur){if(world&&group)syncMeshes();panel();}}
 let saveT,warned=false;
-function save(){keep();plus?.changed();clearTimeout(saveT);saveT=setTimeout(push,500);home();}
-async function push(){if(!db)return;for(const id of new Set([...Object.keys(items),...Object.keys(synced)])){const now=items[id]?JSON.stringify(items[id]):null;if(now===(synced[id]??null)||busy[id])continue;
+// a guest looks and writes notes; the design always goes back to what the team saved
+function guestBack(){const n={};for(const id in synced)n[id]=JSON.parse(synced[id]);const ch=JSON.stringify(Object.values(n).map(i=>JSON.stringify(i)).sort())!==JSON.stringify(Object.values(items).map(i=>JSON.stringify(i)).sort());if(!ch)return;for(const id in items)delete items[id];Object.assign(items,n);if(sel&&!items[sel])select(null);if(cur&&group)syncMeshes(true);toast('You can look and write notes. Only the team changes the design.');}
+function save(){if(window.SBS_ROLE==='guest'&&db)guestBack();keep();plus?.changed();clearTimeout(saveT);saveT=setTimeout(push,500);home();}
+async function push(){if(!db||window.SBS_ROLE==='guest')return;for(const id of new Set([...Object.keys(items),...Object.keys(synced)])){const now=items[id]?JSON.stringify(items[id]):null;if(now===(synced[id]??null)||busy[id])continue;
     busy[id]=1;try{const d=db.doc('items/'+id);now?await d.set(JSON.parse(now)):await d.delete();now?synced[id]=now:delete synced[id];}
     catch(e){if(!warned){warned=true;toast('Saved on this device only. You need edit access to share changes.');}delete busy[id];return;}
     delete busy[id];}}
@@ -373,7 +375,7 @@ function mark(){dirty=2;const it=items[sel];ring.visible=!!it&&mode==='edit'&&!k
   else{ring.rotation.set(-Math.PI/2,0,0);ring.position.set(it.x+(it.type==='pole'?0:0),.12,it.z);ring.scale.setScalar(T.L?Math.hypot(it.W,it.L)/2+.4:Math.max(.6,Math.min(T.w,5)*it.s*.62,(T.l||0)*it.s*.54));}ring.material.color.set(check(it).length?'#ffb000':'#ffffff');}
 
 /* ---------- panels ---------- */
-const PANES={add:'pAdd',con:'pCon',light:'pLight',list:'pList',vend:'pVend',prop:'pProp',his:'pHis',view:'pView',edit:'pEdit',write:'pWrite',plan:'pPlan',visit:'pVisit',shot:'pShot',hse:'pHse',sun:'pSun',cost:'pCost',ai:'pAi',meet:'pMeet',talk:'pTalk'}, TITLES={add:'Add branding',con:'Ready concepts',light:'Light and wind',list:'Order list',vend:'Vendors',prop:'Proposals',his:'History',view:'View',plan:'Plan the event',visit:'Visit rehearsal',shot:'Press photo',hse:'Safety check',sun:'Sun and wind',cost:'Live budget',ai:'Assistant',meet:'Meet on site',talk:'Speech on stage'};
+const PANES={add:'pAdd',con:'pCon',light:'pLight',list:'pList',vend:'pVend',prop:'pProp',his:'pHis',view:'pView',edit:'pEdit',write:'pWrite',plan:'pPlan',visit:'pVisit',shot:'pShot',hse:'pHse',sun:'pSun',cost:'pCost',ai:'pAi',meet:'pMeet',talk:'pTalk'}, TITLES={add:'Add branding',con:'Ready concepts',light:'Light and wind',list:'Order list',vend:'Vendors',prop:'Proposals',his:'History',view:'View',plan:'Plan the event',visit:'Visit rehearsal',shot:'Press photo',hse:'Safety check',sun:'Sun and wind',cost:'Cost and budget',ai:'Assistant',meet:'Meet on site',talk:'Speech on stage'};
 // floating tools: one card at a time, closed again with the same icon, a tap on the model, or after adding something
 function show(k){open_=k&&k===open_&&k!=='edit'&&k!=='write'?'':k;if(open_)$('tip').hidden=true;if(open_&&open_!=='edit'&&open_!=='write'&&sel){sel=null;if(cur&&ring)mark();}panel();}
 $('dock').onclick=e=>{const b=e.target.closest('[data-t]');if(b)show(b.dataset.t);};$('cardX').onclick=()=>show('');

@@ -31,9 +31,43 @@ Open an area, press Walk here, then VR mode.
 
 Unless you connect a shared database, designs, vendors and history are kept in each visitor's own browser. They are not shared between people or devices, and clearing browser data removes them. Use "Save a backup" at the bottom of the home page to keep a copy or move it.
 
-Prices are always kept on the device only.
+Prices, budgets and saved estimates stay on the device too, unless the site runs on its own server (below). Move them with "Save the cost file" in Cost and budget.
 
-## Live meetings and designing together
+## Run it on your own server (recommended for a team)
+
+`server/server.js` is the backend: accounts, roles, shared designs, prices only the team can see, saved estimates, files, live meetings and a daily backup. It is one file with nothing to install except Node 22.13 or newer. All data is in one folder.
+
+```
+node server/server.js
+```
+
+Open http://localhost:8080. The first time, the window shows a setup code: use it to create the owner account.
+
+| Role | Can do |
+|---|---|
+| Owner | Everything, people and backups |
+| Team member | Designs, vendors, prices, estimates, guest links |
+| Guest (vendor or client) | Walk, meet, write notes and a decision. No prices, no vendor contacts |
+
+Invite people from Plan, Meet on site, "Invite or manage people". Guest links end after 14 days, or when you end them.
+
+**With Docker:** `docker build -t branding-studio .` then `docker run -p 8080:8080 -v studio-data:/data branding-studio`. The setup code is in `docker logs`.
+
+**On Azure App Service:** use Node 22 LTS or newer on Linux, start command `node server/server.js`, and settings `DATA_DIR=/home/data`, `HTTPS=1`, `TRUST_PROXY=1`. Turn Always On on and keep it to one instance, because the data is one file.
+
+| Setting | Meaning |
+|---|---|
+| `PORT` | 8080 unless set |
+| `DATA_DIR` | Where the data is kept. Back this folder up and never publish it |
+| `HTTPS=1` | Set when visitors use https. Needed for VR headsets and microphones |
+| `TRUST_PROXY=1` | Set only behind a proxy you control |
+| `TLS_CERT`, `TLS_KEY` | Certificate files, when there is no proxy in front |
+| `SETUP_CODE` | Your own setup code instead of a random one |
+| `MAX_STORAGE_MB` | Limit for uploaded files, 4000 unless set |
+
+To restore a backup: stop the server, copy the file from `backups` over `studio.db`, start it again. GitHub Pages cannot run a server, so on Pages the site keeps working without one.
+
+## Live meetings without a server
 
 The site can share designs, votes and live positions through a free Firebase Realtime Database.
 
@@ -57,6 +91,9 @@ Anyone with the invite link can see and change that studio, vendor contacts incl
 | Folder | Content |
 |---|---|
 | `index.html` | Home screen, tools and styles |
+| `server/server.js` | The backend, used only when you run it |
+| `js/backend.js` | Sign in and the connection to that server |
+| `js/cost.js` | Prices, budget, estimates and suggestions |
 | `js/app.js` | Editing, walking, map, history, saving |
 | `js/plus.js`, `js/calc.js` | Visit rehearsal, photo, safety, sun and wind, budget, assistant, meetings |
 | `js/share.js` | Live sharing through Firebase |

@@ -1,13 +1,14 @@
 // Live sharing when the site runs on its own address: the same small interface the studio uses elsewhere (db, room, user),
 // kept in a Firebase Realtime Database through its plain web address. Without one, the site simply works on this device.
+import { on as onServer, backUse } from './backend.js';
 const K='sbs-share', get=()=>{try{return JSON.parse(localStorage.getItem(K)||'null');}catch{return null;}}, okUrl=u=>{try{const x=new URL(u);return(x.protocol==='https:'&&/\.(firebaseio\.com|firebasedatabase\.app)$/.test(x.hostname)||x.hostname==='localhost')&&x.pathname.length<2?x.origin:'';}catch{return'';}}, okRoom=r=>/^[a-z0-9]{16,40}$/.test(r||'');
 const code=()=>[...crypto.getRandomValues(new Uint8Array(20))].map(b=>'abcdefghijkmnpqrstuvwxyz23456789'[b%32]).join('');
-let S=window.claude?.use?null:get();if(S&&!(okUrl(S.u)&&okRoom(S.r)))S=null;
-if(!window.claude?.use){const q=new URLSearchParams(location.search),u=okUrl(q.get('db')||''),r=q.get('room');if(u&&okRoom(r)){if(S?.r===r&&S?.u===u||confirm('Join this shared studio?\n\nThe designs saved on this device will be shared with everyone who has the invite link.')){S={u,r};localStorage.setItem(K,JSON.stringify(S));}history.replaceState(null,'',location.pathname+location.hash);}}
+let S=window.claude?.use||onServer?null:get();if(S&&!(okUrl(S.u)&&okRoom(S.r)))S=null;
+if(!window.claude?.use&&!onServer){const q=new URLSearchParams(location.search),u=okUrl(q.get('db')||''),r=q.get('room');if(u&&okRoom(r)){if(S?.r===r&&S?.u===u||confirm('Join this shared studio?\n\nThe designs saved on this device will be shared with everyone who has the invite link.')){S={u,r};localStorage.setItem(K,JSON.stringify(S));}history.replaceState(null,'',location.pathname+location.hash);}}
 export const shareInfo=()=>S?{...S,link:`${location.origin}${location.pathname}?db=${encodeURIComponent(S.u)}&room=${S.r}`}:null;
 export function shareStart(u){const o=okUrl(u);if(!o)return'That is not a Firebase database address';localStorage.setItem(K,JSON.stringify({u:o,r:code()}));location.reload();return'';}
 export function shareStop(){localStorage.removeItem(K);location.reload();}
-export function shareUse(){if(!S)return null;const base=`${S.u}/studios/${S.r}/`,put=(p,v)=>fetch(base+p+'.json',{method:v===undefined?'DELETE':'PUT',body:v===undefined?undefined:JSON.stringify(v)}).then(r=>{if(!r.ok)throw new Error(r.status);});
+let back=null;export function shareUse(){if(onServer)return back||=backUse();if(!S)return null;const base=`${S.u}/studios/${S.r}/`,put=(p,v)=>fetch(base+p+'.json',{method:v===undefined?'DELETE':'PUT',body:v===undefined?undefined:JSON.stringify(v)}).then(r=>{if(!r.ok)throw new Error(r.status);});
   // one listener for a whole branch; f(tree, changed top key or null)
   const watch=(p,f,bad)=>{let T={};const es=new EventSource(base+p+'.json'),on=e=>{const{path,data}=JSON.parse(e.data),k=path.split('/').filter(Boolean),merge=(k,d)=>{if(!k.length){T=d||{};return;}let o=T;for(const x of k.slice(0,-1))o=o[x]&&typeof o[x]==='object'?o[x]:o[x]={};d===null?delete o[k.at(-1)]:o[k.at(-1)]=d;};if(e.type==='patch')for(const q in data||{})merge([...k,...q.split('/')],data[q]);else merge(k,data);f(T,k[0]||null);};es.addEventListener('put',on);es.addEventListener('patch',on);es.addEventListener('cancel',()=>{es.close();bad?.();});return es;};
   const subs={};let tree=null;const parse=v=>{try{return JSON.parse(v);}catch{return null;}},emit=c=>subs[c]?.forEach(f=>f({metadata:{fromCache:false},docs:Object.entries(tree?.[c]||{}).map(([id,v])=>({id,data:()=>parse(v)}))}));let opened=false;
@@ -18,4 +19,4 @@ export function shareUse(){if(!S)return null;const base=`${S.u}/studios/${S.r}/`
   const user={async me(){return{};},async profiles(ids){return Object.fromEntries(ids.map(i=>[i,{name:names[i]||'Guest'}]));}};
   return async n=>({db,room,user})[n]||null;}
 
-shareUse.on=!!S;
+shareUse.on=!!S||onServer;
