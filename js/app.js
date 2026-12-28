@@ -7,6 +7,7 @@ import { CAST, castOf, loadBody, loadMoves, Person, speedOf } from './people.js'
 import { OrbitControls } from '../lib/addons/OrbitControls.js';
 import { makePlus } from './plus.js';
 import { shareUse } from './share.js';
+import { netFile } from './backend.js';
 let plus=null;
 
 const $=i=>document.getElementById(i), esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';'), clamp=(v,a,b)=>Math.min(b,Math.max(a,v));
@@ -232,7 +233,7 @@ function route(){const a=AREAS.find(x=>x.id===location.hash.slice(1));if(a){if(c
 addEventListener('hashchange',route);$('bBack').onclick=()=>{location.hash='';if(cur)setTimeout(()=>{if(cur&&!location.hash)route();},60);};
 
 /* ---------- items ---------- */
-const imgs={};function getImg(it){if(!it.art||it.sh==='model')return null;if(/^local-/.test(it.art)&&!artLocal[it.art]){wakeFile(it.art,()=>redo(it.art));return null;}const k=it.art;if(imgs[k]?.complete&&imgs[k].naturalWidth)return imgs[k];if(!imgs[k]){const i=new Image();i.onload=()=>{for(const x of Object.values(items))if(x.art===k)remake(x.id);};i.src=artLocal[k]||('/_blob/'+k);imgs[k]=i;}return null;}
+const imgs={};function getImg(it){if(!it.art||it.sh==='model')return null;if(/^local-/.test(it.art)&&!artLocal[it.art]){wakeFile(it.art,()=>redo(it.art));return null;}const k=it.art;if(imgs[k]?.complete&&imgs[k].naturalWidth)return imgs[k];if(!artLocal[k]&&netFile&&!/^local-/.test(k)){if(!asked[k]){asked[k]=1;netFile(k).then(b=>{if(!b)return;artLocal[k]=URL.createObjectURL(b);redo(k);});}return null;}if(!imgs[k]){const i=new Image();i.onload=()=>{for(const x of Object.values(items))if(x.art===k)remake(x.id);};i.src=artLocal[k]||('/_blob/'+k);imgs[k]=i;}return null;}
 const look=i=>[i.type,i.col,i.t,i.sub,i.art,tod==='night',i.W,i.L,JSON.stringify(i.opt||0),i.pts,i.ts,i.bl,i.ink?.length,i.iv,i.sh,i.cw,i.ch,i.cd,i.sc,i.on].join('|');
 function tentGlow(){const t=cur?inArea(cur.id).filter(i=>i.type==='marquee').slice(0,1):[];tentL.forEach((l,i)=>{const o=t[0];l.intensity=o&&tod==='night'?38:0;if(o){const d=(i?-.25:.25)*o.L;l.position.set(o.x+Math.sin(o.ry)*d,3.4,o.z+Math.cos(o.ry)*d);}});}
 function fitOf(it){const p=it.p!=null&&kit.panels[it.p];if(!p)return 1;const T=kind(it);return Math.min(1,(p.y1-p.y0)/(T.h*it.s),p.w/(T.w*it.s));}

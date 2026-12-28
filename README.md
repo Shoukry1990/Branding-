@@ -33,7 +33,19 @@ Unless you connect a shared database, designs, vendors and history are kept in e
 
 Prices, budgets and saved estimates stay on the device too, unless the site runs on its own server (below). Move them with "Save the cost file" in Cost and budget.
 
-## Run it on your own server (recommended for a team)
+## Share it with a team through Supabase
+
+The site can stay on GitHub Pages and keep its shared data in Supabase: accounts, roles, live designs, prices only the team can see, files and meetings.
+
+1. In an empty Supabase project, open the SQL editor and run `supabase/setup.sql`. The result shows a setup code. To see it again: `select code from studio.setup;`
+2. In Authentication, Sign In / Providers: allow anonymous sign-ins (guests enter with a link and no password) and switch off "Confirm email", unless you have connected your own email sender. An account alone opens nothing: people also need an invite link.
+3. In Authentication, URL Configuration: set the Site URL to the address of this site.
+4. Put the project URL and the publishable key in `js/config.js`. Both are made to be public. Never put a secret key there.
+5. Open the site and create the owner account with the setup code.
+
+From then on every visitor signs in or enters with a link. The database keeps a daily copy for 14 days: `select studio.restore('2026-12-28');` brings one back. These copies live in the same project, so also download a backup from People and access. Somebody whose access is removed is signed out at once, but a page that was tampered with could keep receiving live changes until its sign-in runs out, at most an hour. Free projects pause after a week without use.
+
+## Or run it on your own server
 
 `server/server.js` is the backend: accounts, roles, shared designs, prices only the team can see, saved estimates, files, live meetings and a daily backup. It is one file with nothing to install except Node 22.13 or newer. All data is in one folder.
 
@@ -92,7 +104,10 @@ Anyone with the invite link can see and change that studio, vendor contacts incl
 |---|---|
 | `index.html` | Home screen, tools and styles |
 | `server/server.js` | The backend, used only when you run it |
-| `js/backend.js` | Sign in and the connection to that server |
+| `supabase/setup.sql` | The database, its rules and functions |
+| `js/config.js` | The address of the Supabase project |
+| `js/supa.js` | The connection to Supabase |
+| `js/backend.js` | Sign in, people and access |
 | `js/cost.js` | Prices, budget, estimates and suggestions |
 | `js/app.js` | Editing, walking, map, history, saving |
 | `js/plus.js`, `js/calc.js` | Visit rehearsal, photo, safety, sun and wind, budget, assistant, meetings |
