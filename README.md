@@ -60,7 +60,7 @@ Anyone with the invite link can see and change that studio, vendor contacts incl
 | `js/app.js` | Editing, walking, map, history, saving |
 | `js/plus.js`, `js/calc.js` | Visit rehearsal, photo, safety, sun and wind, budget, assistant, meetings |
 | `js/share.js` | Live sharing through Firebase |
-| `js/areas.js` | The eight areas and their equipment |
+| `js/areas.js` | The nine areas and their equipment |
 | `js/items.js` | Branding items and ready concepts |
 | `js/kit.js`, `js/look.js`, `js/people.js` | 3D modelling, lighting and characters |
 | `img/`, `people/`, `lib/` | Photos, characters and the 3D engine |

@@ -48,6 +48,11 @@ function mvYard(k){ // shared by the two photos of the green transformer and cab
 
 // plain-language guide to the equipment, shown as pins on the model
 export const PARTS={
+ fnc:['Site fence','Green panel fence on a concrete kerb. The first thing visitors pass, and the best place for boards.'],
+ cab:['Site office','White cabin inside the fence.'],
+ wtk:['Water tank','Clean water for the site.'],
+ gnd:['Event ground','Flat red earth. Lay the grass carpet here, then the canopy.'],
+ snd:['Sand heap','Building sand for the works. Keep guests away from it.'],
  tr:['Power transformer','Steps voltage up or down. The most valuable machine in the picture and always the hero of the shot.'],
  rad:['Cooling radiators','Oil runs through these plates and the fans underneath push air to cool it. Keep the air path open: no banners here.'],
  cons:['Oil conservator','The raised cylinder that gives the transformer oil room to expand.'],
@@ -67,7 +72,39 @@ export const PARTS={
  pipe:['Fire-water pipes','Feed the spray frames. A trip hazard for guests.'],
  cab:['Control cabinet','Runs the cooling and protection. The door must stay free to open.'],
 };
+const FD=[-.3109,-.9504],FR=Math.PI-Math.atan2(.9504,.3109);// the fence runs away from the camera, slightly to the left
 export const AREAS=[
+{id:'cabinda',geo:{n:'Cabinda, Angola',lat:-5.55,lon:12.2,tz:'Africa/Luanda'},plan:{big:'fboard',bs:1,bays:[[2.84,1.35,-11.4],[4.4,1.35,-6.6]],row:[[-1.6,-15],[-1.6,-19],[-1.6,-23],[-9.4,-15],[-9.4,-19],[-9.4,-23]],ry:0,focus:[.8,-21,-20*D],carpet:[-5.5,-17,0],people:[-3.2,-12,10*D]},arch:[-5.5,-12,0],sky:'clouds',ground:{at:[-6,-12],dir:'-z',w:[10,60,34],l:[10,70,48]},openNote:'Red earth. Level it before the grass carpet goes down.',event:{view:[[-6,13,4],[-6,0,-30]],tent:[-5.5,-38,0,12,20],route:[-5.5,-9,-5.5,-16,-5.5,-27.4]},
+ labels:[['fnc',2.6,2.4,-12],['cab',8.2,3.2,-10],['wtk',5.9,2.4,-9.6],['gnd',-6,.4,-30],['snd',-22,2.2,-27]],photo:'cabinda.jpg',aspect:4/3,name:'Cabinda, Angola',text:'Solar project site: the green fence, bare earth, then the grass carpet and event canopy',
+ cam:{pos:[0,1.6,0],look:[0,1.606,-10],fov:58.06},view:{pos:[-9.5,6.4,4],look:[.2,.2,-13]},
+ sets:[
+ {id:'cab-asis',n:'Cabinda event, as it was built',d:'Grass carpet, draped canopy, fabric wall, plants and the fence boards from the photos',t:'',sub:'',view:[[-13,4.2,-8],[-4.5,1.4,-32]],items:[
+  ['turf',{x:-1,z:-31,W:9,L:36}],['turf',{x:-8.6,z:-37,W:6.2,L:24}],['turf',{x:-15,z:-31,W:6,L:14}],['turf',{x:-9,z:-17.5,W:7,L:9}],['canopy',{x:-7.5,z:-38,W:12,L:17,col:'white',opt:{name:'',screen:''}}],
+  ['drape',{x:2.2,z:-39.5,col:'white'}],['drape',{x:2.2,z:-45.6,ry:0,col:'white'}],['drape',{x:5.2,z:-36.4,ry:-90*D,col:'white'}],['plant',{x:-1.9,z:-27.6}],['plant',{x:-14.6,z:-28}],['plinth',{x:.6,z:-29.5,ry:.2}],['plinth',{x:1.9,z:-30.6,ry:-.15}],['plinth',{x:1,z:-32,ry:.4}],['plinth',{x:2.9,z:-28.6,ry:.1}],
+  ['fboard',{at:[2.84,1.35,-11.4],col:'white'}],['board',{x:-19,z:-24,ry:40*D,col:'white',t:'Central solar fotovoltaica',sub:'Elsewedy Electric T&D'}]]},
+ {id:'cab-new',n:'Cabinda event, branded remotely',d:'The same ground with a branded route, canopy, foundation stone and solar display',t:'Energia para Cabinda',sub:'Elsewedy Electric T&D',view:[[-13.5,5.6,-3],[-4.6,1.3,-28]],items:[
+  ['turf',{x:-5.5,z:-29,W:22,L:40}],['canopy',{x:-5.5,z:-38,W:14,L:18,col:'red'}],['route',{pts:[-5.5,-10,-5.5,-18,-5.5,-28.4],W:2,opt:{rope:'on',flags:'both'}}],['arch',{x:-5.5,z:-12.6}],
+  ['fboard',{at:[1.55,1.35,-15.3],col:'white'}],['fboard',{at:[2.84,1.35,-11.4],col:'red'}],['fboard',{at:[4.1,1.35,-7.5],col:'white'}],['stone',{x:1.6,z:-24.5,ry:-30*D,col:'ink',t:'Primeira pedra'}],['pv',{x:2.4,z:-20.4,ry:-40*D}],
+  ['backdrop',{x:-12.8,z:-24,ry:35*D,col:'white'}],['drape',{x:5,z:-31,ry:-60*D,col:'white'}],['totem',{x:-10.4,z:-15.6,ry:15*D,col:'ink'}],['plant',{x:-9.3,z:-28.2}],['plant',{x:-1.7,z:-28.2}],['plant',{x:-.9,z:-26.4}],['counter',{x:.6,z:-15.8,ry:-20*D,col:'white'}],['pole',{x:-15.5,z:-30}],['pole',{x:-15.5,z:-34}]]}],
+ build(k){k.slab('earth',-150,-170,130,70,.05);k.slab('field',-150,-170,130,-64,.07);k.slab('field',-150,-64,-42,70,.066);
+  // edge of the grass, bushes and far trees
+  k.tufts(1500,-60,-76,70,-61,.5,4);k.tufts(900,-54,-64,-38,40,.5,7);k.tufts(1300,-90,-110,90,-76,.8,9);k.tufts(260,-36,-60,-20,-36,.28,12);for(let i=0;i<30;i++)k.bush(-62+i*4.6+(i*37%5),-66-(i*53%17),.8+(i%4)*.35,i+1);for(let i=0;i<12;i++)k.bush(-44-(i*29%9),-58+i*8.4,.7+(i%3)*.4,i+60);
+  [[-28,-92,5.5],[-9,-104,6],[22,-88,5],[41,-97,6.5],[-55,-84,5.2],[-68,-40,5.6],[60,-80,5]].forEach((t,i)=>k.tree(...t,i+1));for(let i=0;i<9;i++)k.rod('leaf',.09,[-34+i*.45,0,-86-(i%3)*.5],[-36+i*.95,6.5+(i%3),-86],6,.03);for(let i=0;i<16;i++)k.bush(-36+(i%8)*.8,-86.5,2.6,i+90);
+  // the compound behind the green fence
+  const at=t=>[1+FD[0]*-t,-17+FD[1]*-t],A=at(24),B=[1,-17],C=[19.1,-22.9];k.vfence([A,B],2.1,'Site fence',1);k.vfence([B,C],2.1,'Site fence, back',1);
+  k.poly('field',[[A[0]+.3,A[1]],[1.4,-17],[18.6,-22.6],[26,0]],.075);k.tufts(520,1.5,-20,22,5,.16,21,(x,z)=>{const e=(x-1)*.9504-(z+17)*.3109;return e<.5||e>15;});
+  k.at(9.3,-9.6,FR,()=>{k.box('concrete',12.4,.12,3.4,0,.02,0);k.box('cabin',12,2.55,2.9,0,.14,0);for(let i=0;i<48;i++){k.box('cabin',.09,2.4,.04,-11.8/2+i*.251,.2,1.46);k.box('cabin',.09,2.4,.04,-11.8/2+i*.251,.2,-1.46);}k.box('galv',12.2,.1,3.1,0,2.69,0);k.box('galv',.9,.6,.35,2.2,.9,-1.62);k.box('glass',1.1,.9,.05,-2,1.2,-1.47);k.box('cabin',.95,2.05,.06,.3,.16,-1.48);});k.solids.push({x:9.3,z:-9.6,hw:6.1,hd:1.6,ry:FR});
+  // water tank
+  k.cyl('concrete',1.15,.14,5.95,.02,-9.7,30);k.cyl('tankg',.84,1.72,5.95,.16,-9.7,36);for(let i=0;i<7;i++)k.ring('tankg',.845,.025,5.95,.4+i*.22,-9.7);k.cyl('tankg',.84,.22,5.95,1.88,-9.7,36,.45);k.cyl('black',.24,.08,5.95,2.1,-9.7,20);k.solids.push({x:5.95,z:-9.7,hw:.9,hd:.9,ry:0});
+  // solar street lamps
+  for(const[x,z]of[[2.3,-32],[-24,-10]]){k.cyl('white',.06,5.7,x,.02,z,12,.045);k.rod('white',.035,[x,5.6,z],[x+1.5,6.15,z],8);k.box('black',.75,.06,.3,x+1.5,6.1,z,0,0,.35);k.box('pv',.9,.04,.6,x+.35,6.15,z,0,0,-.35);k.lamps.push(k.v3(x+1.4,6,z));}
+  // dark panels leaning on the kerb, heaps, container and a pick-up road
+  k.at(3.05,-9.35,FR,()=>{k.box('pv',1.9,1.25,.05,0,.05,.55,0,-.38);k.box('black',1.94,1.29,.03,0,.03,.52,0,-.38);});
+  k.heap('ochre',-22,-27,3.6,1.7,5);k.heap('ochre',-26.5,-25,2.4,1,9);k.heap('soil',-20,-9,2.6,.55,3);k.heap('soil',-24,-13,3,.5,8);k.heap('soil',-29,-46,4,.8,12);
+  k.at(-31,-20,55*D,()=>{k.box('cont',6.06,2.6,2.44,0,.12,0);for(let i=0;i<24;i++)for(const s of[-1,1])k.box('cont',.13,2.35,.05,-2.9+i*.252,.24,s*1.24);for(const x of[-2.95,2.95])for(const z of[-1.15,1.15])k.box('cont',.18,2.6,.18,x,.12,z);});k.solids.push({x:-31,z:-20,hw:3.1,hd:1.3,ry:55*D});
+  k.zone('route',-60,-6.5,1.6,-1.5,'Site road');k.worker(-9,-24,1);k.worker(-2,-20,-1);},
+ spots:[[-2,-15,0],[-9,-15,0],[-2,-19,0],[-9,-19,0],[-2,-23,0],[-9,-23,0],[-12,-17,20*D],[0,-26,-15*D],[-13,-22,20*D],[-5.5,-22,0]],walls:[[2.84,1.35,-11.4],[4.1,1.35,-7.5],[1.55,1.35,-15.3],[5.4,1.35,-3.6]]},
+
 {id:'aerial',plan:{big:'facade',bs:1.1,bays:[[-7.6,3.5,-16.6]],row:[[-1,-17.5],[3.5,-17.5],[-1,-23.5],[3.5,-23.5],[-1,-29.5],[3.5,-29.5]],ry:0,focus:[7.8,-14.5,0],carpet:[1.3,-19,0],people:[10.8,-14.2,-20*D]},arch:[1.3,-15.4,0],ground:{at:[1.3,-47.5],dir:'-z',w:[10,90,50],l:[10,35,33]},openNote:'Sand ground. It needs levelling and a floor.',event:{view:[[1.3,25,-3],[1.3,-2,-46]],tent:[1.3,-60.2,0,15,20],route:[1.3,-12.6,1.3,-24,1.3,-38,1.3,-49.4]},labels:[['tr',2.4,3,3.4],['cons',-2,7.3,1],['bush',4.6,8.4,1],['fw',-7,8.6,1.2],['road',-4,.3,-11.5],['bld',18,6.6,-15.6],['trench',-15,.4,-2]],photo:'aerial.jpg',aspect:2576/1449,name:'Site overview',text:'Transformer yard, control building and the central road from above',
  cam:{pos:[1.9,10.9,12.6],look:[1.5,5.7,-2],fov:62},view:{pos:[-10,21,14],look:[.8,0,-9.5]},
  build(k){k.slab('sand',-300,-96,300,70,-.04);k.dunes(-90,170,8,620);k.stones.push([-6.6,-7.4,11.4,-4.2],[-6.5,4.6,11,9.6],[-26,8.4,-7.5,11],[12,-7,20,8]);
