@@ -39,7 +39,7 @@ export function makeMaterials(){
   const peb=photo('pebble'),pebB=photo('pebble',false);
   return {
     white:S('#f0eced',{map:stucco,bumpMap:relief,bumpScale:.9,roughness:.95}), dark:S('#8f8082',{map:stucco,bumpMap:relief,bumpScale:.9,roughness:.95}), stone:S('#77777b',{map:grain,roughness:1}),
-    concrete:S('#b5b0a6',{map:grain,roughness:.95}), road:S('#c9c6bf',{map:roadTex(false),bumpMap:roadTex(true),bumpScale:1.2,roughness:.93}), sand:S('#e6c597',{map:sandT,roughness:1}),
+    concrete:S('#b5b0a6',{map:grain,roughness:.95}), road:grit(S('#c9c6bf',{map:roadTex(false),bumpMap:roadTex(true),bumpScale:1.2,roughness:.93}),.34), sand:grit(S('#e6c597',{map:sandT,roughness:1}),.26),
     pebble:S('#fff6ec',{map:peb,bumpMap:pebB,bumpScale:4,roughness:.92}),
     steel:S('#c6ccd0',{metalness:.35,roughness:.5}), pipe:S('#aeb6bc',{metalness:.6,roughness:.36}), iron:S('#6e7478',{metalness:.5,roughness:.5}),
     beige:S('#d3cfbd',{roughness:.5}), beigeD:S('#b9b5a4',{roughness:.6}), teal:S('#62bdbb',{roughness:.45}), green:S('#3c7a64',{roughness:.5}),
@@ -56,6 +56,9 @@ export function makeMaterials(){
 
 /* ---------- builder ---------- */
 const V=(x,y,z)=>new THREE.Vector3(x,y,z), UP=V(0,1,0);
+// fine grain on roads and sand, so the ground stays sharp when the camera is close
+function grit(m,amt,tint=0){m.onBeforeCompile=s=>{s.vertexShader='varying vec3 vGr;\n'+s.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\nvGr=(modelMatrix*vec4(transformed,1.)).xyz;');s.fragmentShader='varying vec3 vGr;float gh(vec2 p){vec3 q=fract(vec3(p.xyx)*.1031);q+=dot(q,q.yzx+33.33);return fract((q.x+q.y)*q.z);}float gn(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(gh(i),gh(i+vec2(1.,0.)),f.x),mix(gh(i+vec2(0.,1.)),gh(i+vec2(1.,1.)),f.x),f.y);}\n'+s.fragmentShader.replace('#include <map_fragment>',`#include <map_fragment>
+  {vec2 w=vGr.xz;float e=max(length(dFdx(w)),length(dFdy(w)));float a=(gn(w*7.)-.5)*.35*(1.-smoothstep(.03,.14,e)),b=(gn(w*38.+3.)-.5)*.8*(1.-smoothstep(.006,.026,e)),c=(gn(w*140.)-.5)*(1.-smoothstep(.002,.007,e)),d=smoothstep(.80,.9,gn(w*85.+9.))*(1.-smoothstep(.003,.012,e));diffuseColor.rgb*=1.+${amt.toFixed(2)}*(a+b+c)-d*${(amt*.9).toFixed(2)};}`);};m.customProgramCacheKey=()=>'grit'+amt;return m;}
 const WORLD_UV={white:.42,dark:.42,concrete:.35,road:.1,sand:.09,pebble:.48,stone:.5,mesh:4,grating:1.6,wood:.6,galv:.5};
 export class Kit{
   constructor(mats){this.m=mats;this.b={};this.panels=[];this.zones=[];this.stones=[];this.signs=[];this.people=[];this.fences=[];this.solids=[];this.lamps=[];this.stack=[new THREE.Matrix4()];}
