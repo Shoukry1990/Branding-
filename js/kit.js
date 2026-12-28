@@ -1,5 +1,6 @@
 // Modelling kit: every site part is built from these helpers and merged into one mesh per material.
 import * as THREE from 'three';
+import { savanna } from './nature.js';
 export { THREE };
 
 /* ---------- procedural textures ---------- */
@@ -41,7 +42,8 @@ export function makeMaterials(){
     white:S('#f0eced',{map:stucco,bumpMap:relief,bumpScale:.9,roughness:.95}), dark:S('#8f8082',{map:stucco,bumpMap:relief,bumpScale:.9,roughness:.95}), stone:S('#77777b',{map:grain,roughness:1}),
     concrete:S('#b5b0a6',{map:grain,roughness:.95}), road:grit(S('#c9c6bf',{map:roadTex(false),bumpMap:roadTex(true),bumpScale:1.2,roughness:.93}),.34), sand:grit(S('#e6c597',{map:sandT,roughness:1}),.26),
     earth:grit(S('#f3dccb',{map:photo('earth'),bumpMap:photo('earth',false),bumpScale:2.2,roughness:1}),.3,.5), turf:S('#ffffff',{map:photo('turf'),bumpMap:photo('turf',false),bumpScale:3,roughness:1}), field:grit(S('#8aa35c',{map:photo('turf'),roughness:1}),.3,.7),
-    veg:S('#ffffff',{map:vegTex(),alphaTest:.45,side:THREE.DoubleSide,roughness:1}), leaf:S('#4f7d2f',{roughness:.75,side:THREE.DoubleSide}), bark:S('#7b6a58',{roughness:1}), soil:S('#7d5647',{map:photo('earth'),roughness:1}), ochre:S('#e3b061',{map:photo('earth'),roughness:1}),
+    savan:savanna(S('#ffffff',{map:photo('turf'),roughness:1})),
+    veg:S('#ffffff',{map:vegTex(),alphaTest:.45,side:THREE.DoubleSide,roughness:1}), leaf:S('#4f7d2f',{roughness:.75,side:THREE.DoubleSide}), bark:S('#7b6a58',{roughness:1}), soil:S('#a67a66',{map:photo('earth'),roughness:1}), ochre:S('#e3b061',{map:photo('earth'),roughness:1}),
     vgreen:S('#1f9a35',{roughness:.45,metalness:.1}), wire:S('#ffffff',{map:wireTex(),transparent:true,alphaTest:.1,depthWrite:false,side:THREE.DoubleSide,roughness:.5}), cabin:S('#eceff0',{roughness:.55}), tankg:S('#9fd3bd',{roughness:.35}), cont:S('#2f5f98',{roughness:.6,metalness:.2}), pv:S('#141c2c',{map:pvTex(),roughness:.18,metalness:.35}),
     pebble:S('#fff6ec',{map:peb,bumpMap:pebB,bumpScale:4,roughness:.92}),
     steel:S('#c6ccd0',{metalness:.35,roughness:.5}), pipe:S('#aeb6bc',{metalness:.6,roughness:.36}), iron:S('#6e7478',{metalness:.5,roughness:.5}),
@@ -66,7 +68,7 @@ function grit(m,amt,far=0){m.onBeforeCompile=s=>{s.vertexShader='varying vec3 vG
 const vegTex=()=>tex(canvas(256,256,(g,w,h)=>{const r=rng(31);g.clearRect(0,0,w,h);g.lineCap='round';const cols=['#5f8a35','#7fa446','#4c7430','#9db45c','#b7b26d','#6d9440'];for(let i=0;i<120;i++){const x=20+r()*(w-40),l=h*(.35+r()*.6),b=(r()-.5)*70;g.strokeStyle=cols[r()*6|0];g.lineWidth=2.4+r()*3;g.beginPath();g.moveTo(x,h+4);g.quadraticCurveTo(x+b*.2,h-l*.6,x+b,h-l);g.stroke();}}));
 const wireTex=()=>tex(canvas(250,500,(g,w,h)=>{g.clearRect(0,0,w,h);for(let i=0;i<5;i++){const x=i*50+25;g.fillStyle='#3f6b49';g.fillRect(x-1.6,0,3.2,h);}for(let j=0;j<2;j++){const y=j*250+125;g.fillStyle='#3f6b49';g.fillRect(0,y-2.5,w,5);}}));
 export const pvTex=()=>tex(canvas(512,512,(g,w,h)=>{g.fillStyle='#e6ebf0';g.fillRect(0,0,w,h);for(let i=0;i<6;i++)for(let j=0;j<6;j++){const x=4+i*85,y=4+j*85,q=g.createLinearGradient(x,y,x+80,y+80);q.addColorStop(0,'#1b2a49');q.addColorStop(1,'#0d1730');g.fillStyle=q;g.fillRect(x,y,81,81);g.strokeStyle='rgba(200,215,235,.35)';g.lineWidth=1;for(let k=1;k<10;k++){g.beginPath();g.moveTo(x+k*8.1,y);g.lineTo(x+k*8.1,y+81);g.stroke();}}}));
-const WORLD_UV={earth:.244,turf:1.11,field:.4,soil:.4,ochre:.4,white:.42,dark:.42,concrete:.35,road:.1,sand:.09,pebble:.48,stone:.5,mesh:4,grating:1.6,wood:.6,galv:.5};
+const WORLD_UV={earth:.244,turf:1.11,field:.4,savan:.4,soil:.4,ochre:.4,white:.42,dark:.42,concrete:.35,road:.1,sand:.09,pebble:.48,stone:.5,mesh:4,grating:1.6,wood:.6,galv:.5};
 export class Kit{
   constructor(mats){this.m=mats;this.b={};this.panels=[];this.zones=[];this.stones=[];this.signs=[];this.people=[];this.fences=[];this.solids=[];this.lamps=[];this.stack=[new THREE.Matrix4()];}
   at(x,z,ry,fn,y=0){const m=new THREE.Matrix4().makeRotationY(ry||0).setPosition(x,y,z);this.stack.push(this.top.clone().multiply(m));fn();this.stack.pop();}
@@ -214,7 +216,7 @@ export class Kit{
       im.receiveShadow=true;group.add(im);}for(const key in this.b){const [part,k]=key.split('|'),gs=this.b[key];let n=0;for(const g of gs)n+=g.attributes.position.count;const P=new Float32Array(n*3),N=new Float32Array(n*3),U=new Float32Array(n*2);let o=0;
       for(const g of gs){P.set(g.attributes.position.array,o*3);N.set(g.attributes.normal.array,o*3);U.set(g.attributes.uv.array,o*2);o+=g.attributes.position.count;g.dispose();}
       const G=new THREE.BufferGeometry();G.setAttribute('position',new THREE.BufferAttribute(P,3));G.setAttribute('normal',new THREE.BufferAttribute(N,3));G.setAttribute('uv',new THREE.BufferAttribute(U,2));
-      const m=new THREE.Mesh(G,this.m[k]);m.name=k;m.userData.part=part;m.receiveShadow=true;m.castShadow=!['sand','pebble','road','grating','earth','turf','field','veg','wire'].includes(k);group.add(m);}
+      const m=new THREE.Mesh(G,this.m[k]);m.name=k;m.userData.part=part;m.receiveShadow=true;m.castShadow=!['sand','pebble','road','grating','earth','turf','field','savan','veg','wire'].includes(k);group.add(m);}
     this.b={};for(const q of this.signs){const g=new THREE.PlaneGeometry(q.w,q.h);g.applyMatrix4(q.m);const m=new THREE.Mesh(g,signMat(q.kind));m.name='sign-'+q.kind;m.userData.part=q.part;m.castShadow=false;m.receiveShadow=true;group.add(m);}return group;}
 }
 // buildings and fire walls are kept as separate parts, so the studio can hide them or make them see-through

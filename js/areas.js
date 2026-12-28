@@ -86,10 +86,8 @@ export const AREAS=[
   ['turf',{x:-5.5,z:-29,W:22,L:40}],['canopy',{x:-5.5,z:-38,W:14,L:18,col:'red'}],['route',{pts:[-5.5,-10,-5.5,-18,-5.5,-28.4],W:2,opt:{rope:'on',flags:'both'}}],['arch',{x:-5.5,z:-12.6}],
   ['fboard',{at:[1.55,1.35,-15.3],col:'white'}],['fboard',{at:[2.84,1.35,-11.4],col:'red'}],['fboard',{at:[4.1,1.35,-7.5],col:'white'}],['stone',{x:1.6,z:-24.5,ry:-30*D,col:'ink',t:'Primeira pedra'}],['pv',{x:2.4,z:-20.4,ry:-40*D}],
   ['backdrop',{x:-12.8,z:-24,ry:35*D,col:'white'}],['drape',{x:5,z:-31,ry:-60*D,col:'white'}],['totem',{x:-10.4,z:-15.6,ry:15*D,col:'ink'}],['plant',{x:-9.3,z:-28.2}],['plant',{x:-1.7,z:-28.2}],['plant',{x:-.9,z:-26.4}],['counter',{x:.6,z:-15.8,ry:-20*D,col:'white'}],['pole',{x:-15.5,z:-30}],['pole',{x:-15.5,z:-34}]]}],
- build(k){k.slab('earth',-150,-170,130,70,.05);k.slab('field',-150,-170,130,-64,.07);k.slab('field',-150,-64,-42,70,.066);
-  // edge of the grass, bushes and far trees
-  k.tufts(1500,-60,-76,70,-61,.5,4);k.tufts(900,-54,-64,-38,40,.5,7);k.tufts(1300,-90,-110,90,-76,.8,9);k.tufts(260,-36,-60,-20,-36,.28,12);for(let i=0;i<30;i++)k.bush(-62+i*4.6+(i*37%5),-66-(i*53%17),.8+(i%4)*.35,i+1);for(let i=0;i<12;i++)k.bush(-44-(i*29%9),-58+i*8.4,.7+(i%3)*.4,i+60);
-  [[-28,-92,5.5],[-9,-104,6],[22,-88,5],[41,-97,6.5],[-55,-84,5.2],[-68,-40,5.6],[60,-80,5]].forEach((t,i)=>k.tree(...t,i+1));for(let i=0;i<9;i++)k.rod('leaf',.09,[-34+i*.45,0,-86-(i%3)*.5],[-36+i*.95,6.5+(i%3),-86],6,.03);for(let i=0;i<16;i++)k.bush(-36+(i%8)*.8,-86.5,2.6,i+90);
+ build(k){k.slab('earth',-150,-170,130,70,.05);k.slab('savan',-150,-170,130,-56,.075);k.slab('savan',-150,-56,-34,70,.075);k.slab('savan',30,-56,130,70,.075);k.slab('savan',-34,9,30,70,.075);k.nature='cabinda';
+  for(const[x,z]of[[-34,-70],[25,-74],[-62,-52],[-46,-33],[-19.5,-67],[9,-71]])k.solids.push({x,z,hw:.25,hd:.25,ry:0});
   // the compound behind the green fence
   const at=t=>[1+FD[0]*-t,-17+FD[1]*-t],A=at(24),B=[1,-17],C=[19.1,-22.9];k.vfence([A,B],2.1,'Site fence',1);k.vfence([B,C],2.1,'Site fence, back',1);
   k.poly('field',[[A[0]+.3,A[1]],[1.4,-17],[18.6,-22.6],[26,0]],.075);k.tufts(520,1.5,-20,22,5,.16,21,(x,z)=>{const e=(x-1)*.9504-(z+17)*.3109;return e<.5||e>15;});
@@ -100,7 +98,7 @@ export const AREAS=[
   for(const[x,z]of[[2.3,-32],[-24,-10]]){k.cyl('white',.06,5.7,x,.02,z,12,.045);k.rod('white',.035,[x,5.6,z],[x+1.5,6.15,z],8);k.box('black',.75,.06,.3,x+1.5,6.1,z,0,0,.35);k.box('pv',.9,.04,.6,x+.35,6.15,z,0,0,-.35);k.lamps.push(k.v3(x+1.4,6,z));}
   // dark panels leaning on the kerb, heaps, container and a pick-up road
   k.at(3.05,-9.35,FR,()=>{k.box('pv',1.9,1.25,.05,0,.05,.55,0,-.38);k.box('black',1.94,1.29,.03,0,.03,.52,0,-.38);});
-  k.heap('ochre',-22,-27,3.6,1.7,5);k.heap('ochre',-26.5,-25,2.4,1,9);k.heap('soil',-20,-9,2.6,.55,3);k.heap('soil',-24,-13,3,.5,8);k.heap('soil',-29,-46,4,.8,12);
+  k.heap('ochre',-22,-27,3.6,1.7,5);k.heap('ochre',-26.5,-25,2.4,1,9);k.heap('soil',-20,-9,2.6,.55,3);k.heap('soil',-24,-13,3,.5,8);k.heap('soil',-29,-46,4.4,1,12);k.heap('soil',-33.5,-53.5,4.2,1.15,17);k.heap('soil',-24.5,-50,2.6,.5,23);
   k.at(-31,-20,55*D,()=>{k.box('cont',6.06,2.6,2.44,0,.12,0);for(let i=0;i<24;i++)for(const s of[-1,1])k.box('cont',.13,2.35,.05,-2.9+i*.252,.24,s*1.24);for(const x of[-2.95,2.95])for(const z of[-1.15,1.15])k.box('cont',.18,2.6,.18,x,.12,z);});k.solids.push({x:-31,z:-20,hw:3.1,hd:1.3,ry:55*D});
   k.zone('route',-60,-6.5,1.6,-1.5,'Site road');k.worker(-9,-24,1);k.worker(-2,-20,-1);},
  spots:[[-2,-15,0],[-9,-15,0],[-2,-19,0],[-9,-19,0],[-2,-23,0],[-9,-23,0],[-12,-17,20*D],[0,-26,-15*D],[-13,-22,20*D],[-5.5,-22,0]],walls:[[2.84,1.35,-11.4],[4.1,1.35,-7.5],[1.55,1.35,-15.3],[5.4,1.35,-3.6]]},
