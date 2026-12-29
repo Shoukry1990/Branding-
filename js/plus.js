@@ -203,7 +203,7 @@ async function hsePdf(){toast('Preparing the page');const s=safety(),R=rules(),g
   const b=await new Promise(r=>c.toBlob(r,'image/jpeg',.9));try{await A.saveFile(A.cur.id+'-safety-check.pdf',new Blob([pdfOf(new Uint8Array(await b.arrayBuffer()),W,H)],{type:'application/pdf'}));toast('Safety page saved');}catch(e){if(e?.code!=='declined')toast('The page could not be saved here');}}
 
 /* ================= 4. sun and wind ================= */
-let su=null;const site=()=>({north:0,...(A.lists.sites[A.cur.id]||{})}),sunNow=()=>su||(A.lists.sites[A.cur.id]?.d?{d:A.lists.sites[A.cur.id].d}:null);let kmh=25,arrow=null;
+let su=null;const site=()=>({north:A.cur.north||0,...(A.cur.north!==undefined?{set:1}:{}),...(A.lists.sites[A.cur.id]||{})}),sunNow=()=>su||(A.lists.sites[A.cur.id]?.d?{d:A.lists.sites[A.cur.id].d}:null);let kmh=25,arrow=null;
 const today=()=>{const d=new Date();return`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;};
 const lit=(i,g)=>g.alt<=0?-1:Math.sin(i.ry)*g.v[0]+Math.cos(i.ry)*g.v[2];
 function bestHour(){const n=site().north,m=list().filter(i=>['facade','backdrop','banner','led','stage'].includes(i.type))[0];if(!m)return null;let b=null;for(let h=7;h<=18;h+=.5){const g=sunAt(su.d,h,n,A.cur.geo);if(g.alt<12)continue;const s=lit(m,g)-Math.max(0,g.alt-50)/60;if(!b||s>b.s)b={s,h};}return b&&b.s>.1?{...b,i:m}:{i:m,h:null};}
