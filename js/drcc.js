@@ -19,7 +19,7 @@ export const DPARTS={
  drev:['Revolving door','The main way in. Keep both sides free.'],
  dgate:['Security gates','Every guest passes here with a card. Keep the lanes free.'],
  dlob:['Round lobby','Wood slats and a glowing ceiling: the first photo of the visit.'],
- dgr:['Main entrance','Revolving door in the glazed bay, with steps, rails and a canopy. Which side it is on is an assumption until we have a photo.','drcc-in'],
+ dgr:['Main entrance','Revolving door in the glazed bay, with steps, rails and a canopy. Which side it is on is an assumption until we have a photo.'],
  df2:['Second floor','Meeting room, lift lobby, pantry and offices.','drcc-2'],
  df3:['Third floor','The control room and the VIP viewing lounge.','drcc-3'],
  df4:['Third floor mezzanine','The 20-seat room above the control room, the library and the cafeteria.','drcc-4'],
@@ -261,35 +261,6 @@ export function drccAreas(){return[
  cater:[[-22,5,5,16.6]],labels:[['dgr',14,3.4,1.6],['df2',-20,12.6,1.6],['df3',-12,16.6,1.6],['df4',-2,20.6,1.6],['dbay',14,14,1],['dclad',22,9,1.6]],
  sets:[{id:'dr-day',n:'Inauguration day',d:'Large façade banners, red carpet to the door, stage, seats and a coffee point',t:'The Delta is connected',sub:'Delta regional control centre',view:[[-22,9,36],[3,6.4,-2]],items:[['facade',{at:[-14,14.6,1.52],s:2.3}],['drop',{at:[1,14.6,1.52],s:2,col:'white'}],['drop',{at:[8.6,14.6,1.52],s:2,col:'white'}],['route',{pts:[14.03,17.6,14.03,11,14.03,4.4],W:2.4,opt:{rope:'on',flags:'both'}}],['arch',{x:14.03,z:17.2}],['stage',{x:-11,z:7.4,W:10,L:4}],['chairs',{x:-11,z:14.2,W:11,L:6}],['coffee',{x:2.6,z:6.2,ry:0,col:'white',t:'Coffee break',sub:'Help yourself'}],['juice',{x:5.6,z:6.2,ry:0,t:'Fresh and cold'}],['cocktail',{x:1.8,z:9.8,col:'white'}],['cocktail',{x:4.4,z:10.6,col:'white'}],['cocktail',{x:6.8,z:9.6,col:'white'}],['cocktail',{x:3,z:13,col:'white'}],['pole',{x:20.6,z:9}],['pole',{x:22.8,z:9}],['pole',{x:25,z:9}]]}],
  build(k){whole(k,stack(k));},spots:[[3.6,7.2,0],[-4,7.2,0],[-12,7.2,0],[9.2,8,0],[18.9,8,0],[9.2,13,0],[18.9,13,0],[-18,8,0],[-18,13,0],[-6,13,0]],walls:[[-15.5,13.4,1.52],[-5.5,13.4,1.52],[6.5,13.4,1.52],[20,13.4,1.52],[-10,3,1.52],[0,3,1.52],[-24.3,12,-10.5]]},
-
-{id:'drcc-in',indoor:1,ceil:(x,z)=>z<-3.4?0:Math.hypot(x,z)<3.7?4.3:3.3,mid:[0,-2],inside:[-9.4,-20.6,9.4,12.4],grp:'DRCC',geo:{n:'the Nile Delta',lat:30.8,lon:31,tz:'Africa/Cairo'},photo:'drcc-in.jpg',aspect:4/3,name:'DRCC, ground floor entrance',text:'The first impression: steps, revolving door, round wooden lobby and security gates',
- note:'No plan of this floor was sent, so sizes here come from the photo.',
- cam:{pos:[-.15,1.62,6.1],look:[-.1,1.93,-3],fov:59},view:{pos:[-5.6,3.4,-12.6],look:[-.2,1.75,-3.6]},
- plan:{big:'facade',bs:.72,bays:[[-6.9,1.7,7.5],[6.9,1.7,7.5]],row:[[-2.6,-6.4],[2.6,-6.4],[-2.6,-9.4],[2.6,-9.4],[-2.6,-12.4],[2.6,-12.4]],ry:180*D,focus:[-4.4,4.1,25*D],carpet:[0,-8.6,0],people:[1.2,6.6,180*D]},arch:[0,-14.5,180*D],
- cater:[[-6.4,6.4,6.4,10.4]],labels:[['drev',0,2.9,-3.6],['dlob',-2.6,3.2,-.4],['dgate',.2,1.3,3]],
- sets:[{id:'dr-in',n:'Opening day arrival',d:'Red carpet to the door, flags in line, media wall and welcome drinks inside',t:'Welcome to DRCC',sub:'Delta regional control centre',view:[[-9,6.2,-17],[0,.8,-2]],items:[['route',{pts:[0,-18,0,-12,0,-5.4],W:2,opt:{rope:'on',flags:'both'}}],['arch',{x:0,z:-19.4,ry:180*D,s:.9}],['backdrop',{x:-4.6,z:5,ry:25*D,col:'white'}],['rollup',{x:3.1,z:4,ry:-20*D}],['rollup',{x:4.2,z:4.1,ry:-28*D,col:'white'}],['coffee',{x:4.9,z:8.6,ry:-90*D,t:'Welcome',sub:'Coffee and water'}],['cocktail',{x:-1.6,z:8.4}],['cocktail',{x:1.4,z:9}],['cocktail',{x:-4.4,z:8.9,col:'white'}],['plant',{x:-2.3,z:-4.9}],['plant',{x:2.3,z:-4.9}]]}],
- build(k){const t=tools(k),R=3.7,g=3.35;
-  // outside: paving, steps, road, boundary wall and the lines beyond
-  k.box('asph',160,.1,120,0,-.5,-60);k.box('pave',34,.4,16.4,0,-.42,-11.8);k.box('pave',34,.38,1.2,0,-.42,-20.4);k.box('beige',90,2.6,.4,0,-.4,-34);for(let i=0;i<19;i++)k.box('plas',.6,2.9,.6,-45+i*5,-.4,-34);
-  pylon(k,-22,-52,26);pylon(k,6,-60,30);pylon(k,38,-54,26);lines(k,[-22,-52,26],[6,-60,30]);lines(k,[6,-60,30],[38,-54,26]);
-  // façade, the same as on the whole building. The door stands in the glazed bay
-  k.at(38.03,-3.5+21,Math.PI,()=>{storey(k,0,-.02,5.3,'s',{open:1});storey(k,1,5.28,5,'s');});k.part='bld';for(const q of[-1,1])k.box('dim',8.3,5.2,.2,q*5.75,0,-3.3);k.panel('Entrance façade',-7,-5.1,10.6,.5,9.8,Math.PI);k.panel('Entrance façade',6.6,-5.1,9.6,.5,9.8,Math.PI);k.fences.push([-9.9,-4.2,-1.5,-4.2],[1.5,-4.2,9.9,-4.2]);
-  // glazing above and beside the revolving door
-  for(const x of[-1.48,-.72,.72,1.48])Math.abs(x)<1?k.box('alu',.07,2,.12,x,2.5,-g-.2):k.box('alu',.07,4.5,.12,x,0,-g-.2);for(const y of[2.5,3.5,4.46])k.box('alu',3,.07,.12,0,y,-g-.2);k.box('clear',2.96,1.95,.012,0,2.55,-g-.2);for(const s of[-1,1])k.box('clear',.74,2.45,.012,s*1.1,.03,-g-.2);k.part='';
-  revolving(k,0,-g-.25);
-  // round lobby
-  k.poly('marble',[...Array(48)].map((_,i)=>[Math.sin(i/48*6.2832)*R,Math.cos(i/48*6.2832)*R]),0);const a0=27*D,a1=152*D,N=14;for(const s of[-1,1])for(let i=0;i<N;i++){const A=a0+(a1-a0)*i/N,B=a0+(a1-a0)*(i+1)/N;const p=[s*Math.sin(A)*R,Math.cos(A)*R],q=[s*Math.sin(B)*R,Math.cos(B)*R];t.inner(...p,...q,0,0,0,4.35,'slat',{np:1});}
-  {const c=new THREE.CircleGeometry(R-.42,56);c.rotateX(Math.PI/2);k.part='bld';k.add('glowb',c,new THREE.Matrix4().setPosition(0,4.62,0));const r=new THREE.RingGeometry(R-.42,R+.05,56);r.rotateX(Math.PI/2);k.add('ceil',r,new THREE.Matrix4().setPosition(0,4.35,0));for(let i=0;i<48;i++){const a=i/48*6.2832,b=(i+1)/48*6.2832,q=R-.42;t.inner(Math.sin(a)*q,Math.cos(a)*q,Math.sin(b)*q,Math.cos(b)*q,0,0,4.35,4.63,'ceil',{np:1,nf:1});}k.part='';}
-  // portal, gates and hall
-  t.wall(-1.95,3.2,-8,3.2,{h:3.4,n:'Hall wall'});t.wall(1.95,3.2,8,3.2,{h:3.4,n:'Hall wall'});t.box('plas',-1.95,3.1,1.95,3.3,.55,3.4);for(const s of[-1,1]){k.box('plas',.3,3.9,.7,s*2.05,0,3.35);k.part='';}
-  k.box('marble',16,.05,9.6,0,-.052,7.9);t.wall(-8,3.2,-8,12.6,{h:3.4,n:'Hall wall'});t.wall(8,3.2,8,12.6,{h:3.4,n:'Hall wall'});t.inner(-8,12.6,8,12.6,0,6,0,3.4,'plas',{n:'Hall wall'});t.ceil(-8,3.3,8,12.6,3.4);t.spots(-7.4,4,7.4,12,2.6,2.3,3.4);k.ring('glow',.75,.05,0,3.28,5.4);k.ring('blackg',.8,.05,0,3.31,5.4);
-  k.box('skirt',.12,.17,.07,-2.24,1.2,3.73);k.box('red',.14,.19,.06,-2.62,1.25,3.34);k.box('red',.13,.17,.06,-2.55,2.15,3.34);
-  for(const x of[-1.72,-.6,.52,1.64])k.at(x,2.35,0,()=>{k.box('blackg',.16,.95,1.3,0,0,0);k.box('steel',.12,.9,.2,0,.02,.56);k.box('mint',.17,.02,1.34,0,.95,0);k.box('glow',.05,.004,.16,0,.972,.45);});for(const x of[-1.38,-.94,-.26,.18,.86,1.3])k.box('revg',.34,.82,.012,x,.28,2.3);
-  t.zone('route',-1.9,1.2,1.9,3.4,'Security gates',['Keep the gates free','Guests pass here one by one with a card.']);k.zones.at(-1).x0-=U0;k.zones.at(-1).x1-=U0;k.zones.at(-1).z0-=V0;k.zones.at(-1).z1-=V0;
-  const z=(a,b,c,d,n,m)=>{k.zone('route',a,b,c,d,n);Object.assign(k.zones.at(-1),{soft:1,msg:m});};z(-1.4,-5,1.4,-1.7,'Revolving door',['Keep the door free','Leave both sides of the revolving door open.']);
-  // reception and seats
-  t.at(5.9,6.3,-90,()=>{k.box('whiteg',2.6,1.05,.7);k.box('oak',2.7,.05,.85,0,1.05,0);k.box('slat',2.5,.8,.02,0,.12,.36);});t.chair(7.1,6.3,-90);t.arm(-6.9,9.2,90);t.arm(-6.9,10.3,90);t.tri(-5.8,9.8,20);t.plant(-7.3,4.1,1.3);t.plant(7.3,4,1.3);t.plant(7.3,11.8,1.3);},
- spots:[[-3.4,-7,180*D],[3.4,-7,180*D],[-4.4,4.4,20*D],[4.4,4.4,-20*D],[-5.6,6.4,60*D],[-3.4,-10,180*D],[3.4,-10,180*D],[-5,-6.4,180*D],[5,-6.4,180*D],[0,11,180*D]],walls:[[-7.85,1.7,8],[7.85,1.7,9],[-5.7,4,-5.1],[5.7,4,-5.1],[-5,1.7,3.32]]},
 
 {id:'drcc-2',lm:'f2',indoor:1,mid:[0,0],inside:[-23.6,-10.1,23.6,10.1],grp:'DRCC',ceil:3,geo:{n:'the Nile Delta',lat:30.8,lon:31,tz:'Africa/Cairo'},photo:'drcc-2.jpg',aspect:4/3,name:'DRCC, second floor',text:'Meetings and offices: the lift lobby, the ten-seat meeting room and the pantry',
  cam:{pos:[12.8,1.72,.15],look:[6.8,1.15,1.25],fov:73},view:{pos:[9,23,19],look:[6.8,0,.8]},
