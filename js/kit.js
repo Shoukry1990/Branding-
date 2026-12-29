@@ -33,6 +33,19 @@ function roadTex(bump){return tex(canvas(2048,2048,(g,w,h)=>{g.fillStyle=bump?'#
 // surfaces cut from the site photos themselves: pebbles, wall render and road concrete
 const shots={};export async function loadSurfaces(){await Promise.all(['pebble','stucco','road','earth','turf'].map(n=>new Promise(r=>{const i=new Image();i.onload=()=>{shots[n]=i;r();};i.onerror=r;i.src=`./img/tx-${n}.jpg`;})));}
 function photo(n,srgb=true){const t=new THREE.Texture(shots[n]);if(srgb)t.colorSpace=THREE.SRGBColorSpace;t.wrapS=t.wrapT=THREE.RepeatWrapping;t.anisotropy=8;t.needsUpdate=true;return t;}
+/* ---------- baked light for the plan-based floors ----------
+   One small picture per floor holds contact shade (red), lamp pools (green) and daylight from the windows (blue).
+   Every indoor surface reads it at its own place, so corners, walls and furniture sit in real light at no extra cost. */
+const LM={t:{value:null},on:{value:0},h:{value:3}};let blank=null;
+export function setLight(name,h=3){LM.h.value=h;blank||=(()=>{const t=new THREE.DataTexture(new Uint8Array([255,150,0,255]),1,1);t.needsUpdate=true;return t;})();LM.t.value=blank;LM.on.value=0;if(!name)return Promise.resolve();LM.on.value=1;return new Promise(r=>new THREE.TextureLoader().load(`./img/lm-${name}.png`,t=>{t.anisotropy=4;LM.t.value=t;r();},undefined,r));}
+const BAKED=['plas','skirt','dim','slat','marble','gtile','plank','rug','whiteg','oak','doorw','leather','leatherd','leatherk','chairb','meshb','mint','blackg','blackw','iron','steel','alu','paper','ceil','ceilp'];
+function baked(m,tall){m.onBeforeCompile=s=>{Object.assign(s.uniforms,{lmT:LM.t,lmO:LM.on,lmH:LM.h});s.vertexShader='varying vec3 vLm,vLn;\n'+s.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\nvLm=(modelMatrix*vec4(transformed,1.)).xyz;vLn=normalize(mat3(modelMatrix)*objectNormal);');
+  s.fragmentShader='varying vec3 vLm,vLn;uniform sampler2D lmT;uniform float lmO,lmH;\n'+s.fragmentShader.replace('#include <opaque_fragment>',`if(lmO>.5&&vLm.y>-.3){vec3 n=normalize(vLn);if(!gl_FrontFacing)n=-n;float side=1.-smoothstep(.3,.7,abs(n.y));vec2 q=(vLm.xz+n.xz*.3*side+vec2(25.,11.5))/vec2(50.,23.);vec3 t=texture2D(lmT,vec2(q.x,1.-q.y)).rgb;float y=vLm.y,G=t.g*1.6;
+    float fl=smoothstep(.12,.02,y)*step(.5,n.y),wa=side*mix(1.,mix(.52,1.,smoothstep(0.,.55,y)),.9)*mix(1.,.8,smoothstep(lmH-.5,lmH,y)*step(y,lmH+.05)*${tall?'0.':'1.'});
+    float ao=n.y>.5?mix(max(t.r,.9),mix(.3,1.,t.r),fl):n.y<-.5?mix(.62,1.,smoothstep(.0,.6,y)):wa*mix(mix(.5,.86,smoothstep(.5,1.3,y)),1.,smoothstep(.1,.72,t.r));
+    float lamp=n.y<-.5?1.:mix(.6+.46*G,.64+.5*G*smoothstep(-.2,1.6,y),side);
+    outgoingLight=outgoingLight*ao*(vec3(1.02,1.,.965)*lamp+vec3(.9,1.,1.13)*t.b*.55);}
+  #include <opaque_fragment>`);};m.customProgramCacheKey=()=>'baked'+!!tall;}
 /* ---------- materials ---------- */
 const S=(color,o={})=>new THREE.MeshStandardMaterial({color,roughness:.75,metalness:0,...o});
 export function makeMaterials(){
@@ -58,14 +71,15 @@ export function makeMaterials(){
     lamp:S('#fffbe8',{emissive:'#fff2c4',emissiveIntensity:0}),
     // indoor finishes
     plas:S('#f1eee8',{roughness:.92}), skirt:S('#5d6064',{roughness:.7}), dim:S('#3b3e42',{roughness:.8}), facade:S('#d9d4ca',{roughness:.9}), pave:S('#c9c3b8',{map:paveTex(),roughness:.88}), asph:S('#6c6a66',{roughness:1}),
-    slat:S('#ffffff',{map:slatTex(),roughness:.7}), marble:S('#ffffff',{map:marbleTex(),roughness:.16,metalness:.02}), gtile:S('#ffffff',{map:tileTex('#8f908e','#77787a',.5),roughness:.55}), plank:S('#ffffff',{map:plankTex(),roughness:.6}), carpetg:S('#8b8e94',{map:grain,roughness:1}), rug:S('#e3d8c8',{map:noiseTex('#ffffff',.3,1600,256,false,33),roughness:1}), oakf:S('#cfa777',{map:plankTex(),roughness:.6}),
+    slat:S('#ffffff',{map:slatTex(),roughness:.7}), marble:S('#e9e6e1',{map:marbleTex(),roughness:.16,metalness:.02}), gtile:S('#ffffff',{map:tileTex('#8f908e','#77787a',.5),roughness:.55}), plank:S('#ffffff',{map:plankTex(),roughness:.6}), carpetg:S('#8b8e94',{map:grain,roughness:1}), rug:S('#e3d8c8',{map:noiseTex('#ffffff',.3,1600,256,false,33),roughness:1}), oakf:S('#cfa777',{map:plankTex(),roughness:.6}),
     ceil:S('#f7f5f1',{roughness:.95,emissive:'#fff6e8',emissiveIntensity:.2}), ceilp:S('#ffffff',{map:dotTex(),roughness:.95,emissive:'#fff6e8',emissiveIntensity:.16}), glow:S('#fffaf0',{emissive:'#fff4dc',emissiveIntensity:1.5}), glowb:S('#fff3e6',{emissive:'#ffe9d2',emissiveIntensity:.8}),
-    blackg:S('#111316',{roughness:.3,metalness:.1}), blackw:S('#17181c',{roughness:.4,side:THREE.FrontSide}), whiteg:S('#f3f3f1',{roughness:.35}), oak:S('#ffffff',{map:oakTex(),roughness:.5}), doorw:S('#f2d8b6',{map:oakTex(),roughness:.5}), leather:S('#c47c42',{roughness:.5}), leatherd:S('#8d5228',{roughness:.6}), leatherk:S('#1d1f22',{roughness:.45}), chairb:S('#202226',{roughness:.75}), mint:S('#d5e6de',{roughness:.12,metalness:.05}), paper:S('#fbfaf6',{roughness:.9}), blind:S('#b9bfbf',{roughness:.9}), glassd:S('#4d6474',{roughness:.12,metalness:.5}),
+    blackg:S('#111316',{roughness:.3,metalness:.1}), blackw:S('#17181c',{roughness:.4,side:THREE.FrontSide}), whiteg:S('#f3f3f1',{roughness:.35}), oak:S('#ffffff',{map:oakTex(),roughness:.5}), doorw:S('#f2d8b6',{map:oakTex(),roughness:.5}), leather:S('#c47c42',{roughness:.5}), leatherd:S('#8d5228',{roughness:.6}), leatherk:S('#1d1f22',{roughness:.45}), chairb:S('#2b2e33',{roughness:.7}), meshb:S('#3b3f46',{roughness:.9,side:THREE.DoubleSide,transparent:true,opacity:.8}), cut:S('#454a51',{roughness:.9}), sky:S('#dceaf5',{emissive:'#d5e8f8',emissiveIntensity:.75,roughness:1}), ceilf:S('#f4f3f0',{roughness:.6,emissive:'#fff6e8',emissiveIntensity:.25}), mirror:S('#cfd8dc',{roughness:.05,metalness:1}), mint:S('#d5e6de',{roughness:.12,metalness:.05}), paper:S('#fbfaf6',{roughness:.9}), blind:S('#b9bfbf',{roughness:.9}), glassd:S('#4d6474',{roughness:.12,metalness:.5}),
     clada:S('#ece7dc',{map:cladTex(3),roughness:.62}), cladb:S('#d8d0c2',{map:cladTex(9),roughness:.6}), cladc:S('#bdb3a3',{map:cladTex(14),roughness:.6}), metalc:S('#c9c4b9',{metalness:.45,roughness:.36}), metal:S('#4b5055',{metalness:.55,roughness:.42}), metalb:S('#2b2e32',{metalness:.5,roughness:.38}), gap:S('#1c1d1f',{roughness:1}), stonep:S('#a8a39a',{map:paveTex(),roughness:.7}),
     glassf:S('#61788a',{metalness:.92,roughness:.045,envMapIntensity:3.2,emissive:'#ffd7a0',emissiveIntensity:0}), glassl:S('#6e8493',{metalness:.9,roughness:.05,envMapIntensity:3.2,emissive:'#ffd7a0',emissiveIntensity:0}), glassc:new THREE.MeshStandardMaterial({color:'#7d98a8',metalness:.85,roughness:.04,envMapIntensity:3.2,transparent:true,opacity:.62,emissive:'#ffe0b0',emissiveIntensity:0}),
-    clear:new THREE.MeshStandardMaterial({color:'#cfe4ea',transparent:true,opacity:.16,roughness:.05,metalness:.1,depthWrite:false,side:THREE.DoubleSide}),
+    clear:new THREE.MeshStandardMaterial({color:'#cfe4ea',transparent:true,opacity:.1,roughness:.05,metalness:.1,depthWrite:false,side:THREE.DoubleSide}),
     wallscr:scrMat(wallScr()), mon:scrMat(monScr()), tvs:scrMat(tvScr()), led:scrMat(ledScr(),1.3),
   };
+  for(const n of BAKED)baked(all[n],['slat','blackw','dim'].includes(n));
   // the same looks, but people can pass: open doors, gate flaps, the revolving door
   return Object.assign(all,{handle:all.steel,reva:all.alu,revg:all.clear,revb:all.blackg});
 }
@@ -86,7 +100,7 @@ const slatTex=()=>tex(canvas(256,256,(g,w,h)=>{g.fillStyle='#2b221b';g.fillRect(
 const marbleTex=()=>tex(canvas(1024,1024,(g,w,h)=>{const r=rng(12);g.fillStyle='#efedea';g.fillRect(0,0,w,h);g.lineCap='round';for(let i=0;i<46;i++){let x=r()*w,y=r()*h,a=.5+r()*.7;g.strokeStyle=`rgba(${120+r()*40|0},${118+r()*36|0},${120+r()*34|0},${.05+r()*.17})`;g.lineWidth=.8+r()*3.4;g.beginPath();g.moveTo(x,y);for(let j=0;j<9;j++){a+=(r()-.5)*.9;x+=Math.cos(a)*50;y+=Math.sin(a)*50;g.lineTo(x,y);}g.stroke();}g.strokeStyle='rgba(120,118,114,.5)';g.lineWidth=2;for(let i=0;i<2;i++)for(let j=0;j<2;j++)g.strokeRect(i*512,j*512,512,512);}));
 const tileTex=(a,b,v)=>tex(canvas(512,512,(g,w,h)=>{const r=rng(17);g.fillStyle=a;g.fillRect(0,0,w,h);for(let i=0;i<260;i++){const x=r()*w,y=r()*h,R=14+r()*70,q=g.createRadialGradient(x,y,0,x,y,R),c=r()>.5?'255,255,255':'0,0,0';q.addColorStop(0,`rgba(${c},.026)`);q.addColorStop(1,`rgba(${c},0)`);g.fillStyle=q;g.fillRect(x-R,y-R,2*R,2*R);}g.strokeStyle=b;g.lineWidth=3;g.strokeRect(0,0,w,h);void v;}));
 const plankTex=()=>tex(canvas(512,512,(g,w,h)=>{const r=rng(8);for(let i=0;i<2;i++)for(let j=0;j<2;j++){const l=214+r()*12;g.fillStyle=`rgb(${l},${l-11},${l-25})`;g.fillRect(i*256,j*256,256,256);for(let q=0;q<130;q++){g.fillStyle=`rgba(${r()>.5?'120,96,72':'255,250,240'},${r()*.17})`;g.fillRect(i*256+r()*256,j*256+r()*256,1+r()*2,20+r()*90);}g.strokeStyle='rgba(120,104,86,.55)';g.lineWidth=1.6;g.strokeRect(i*256,j*256,256,256);}}));
-const oakTex=()=>tex(canvas(256,256,(g,w,h)=>{const r=rng(4);g.fillStyle='#d2a576';g.fillRect(0,0,w,h);for(let i=0;i<240;i++){g.fillStyle=`rgba(${r()>.5?'130,82,40':'255,226,184'},${r()*.2})`;g.fillRect(0,r()*h,w,1+r()*2);}}));
+const oakTex=()=>tex(canvas(256,256,(g,w,h)=>{const r=rng(4);g.fillStyle='#d2a576';g.fillRect(0,0,w,h);for(let i=0;i<240;i++){g.fillStyle=`rgba(${r()>.5?'130,82,40':'255,226,184'},${r()*.09})`;g.fillRect(0,r()*h,w,1+r()*1.6);}}));
 const dotTex=()=>tex(canvas(128,128,(g,w,h)=>{g.fillStyle='#f3f1ed';g.fillRect(0,0,w,h);g.fillStyle='#9d9b97';for(let i=0;i<8;i++)for(let j=0;j<8;j++){g.beginPath();g.arc(8+i*16,8+j*16,2.6,0,7);g.fill();}}));
 const scrMat=(t,i=.95)=>new THREE.MeshStandardMaterial({color:'#000',emissive:'#fff',emissiveMap:t,emissiveIntensity:i,roughness:.25});
 const line1=(g,x,y,w,h,r,c)=>{g.strokeStyle=c;g.lineWidth=3;g.beginPath();for(let i=0;i<=60;i++){const q=y+h*(.95-.85*(i/60)-(r()-.5)*.05);i?g.lineTo(x+w*i/60,q):g.moveTo(x,q);}g.stroke();};
@@ -103,7 +117,8 @@ const monScr=()=>tex(canvas(1024,144,(g,w,h)=>{const r=rng(71);g.fillStyle='#262
 const tvScr=()=>tex(canvas(512,288,(g,w,h)=>{const q=g.createLinearGradient(0,0,w,h);q.addColorStop(0,'#16181d');q.addColorStop(1,'#2a2e36');g.fillStyle=q;g.fillRect(0,0,w,h);g.fillStyle='#D71920';g.fillRect(0,0,14,h);g.fillStyle='#fff';g.font='700 44px Poppins,Arial';g.fillText('Welcome',46,128);g.font='500 23px Poppins,Arial';g.fillStyle='#c9ced6';g.fillText('Elsewedy Electric T&D',46,170);}),true,false);
 const ledScr=()=>tex(canvas(512,256,(g,w,h)=>{g.fillStyle='#120304';g.fillRect(0,0,w,h);g.fillStyle='#ff3a30';g.textBaseline='middle';g.font='700 46px monospace';g.fillText('Load  0000 MW',40,34);g.fillText('DAY 00  00:00:00',40,98);g.font='700 40px monospace';g.fillText('50.00',60,160);g.fillText('00:00',60,222);}),true,false);
 export const PASS=new Set(['doorw','handle','reva','revg','revb']);
-const DARK=new Set(['revg','ceil','ceilp','glow','glowb','clear','wallscr','mon','tvs','led','marble','gtile','plank','carpetg','rug','oakf','pave','asph']);
+const FLATS=new Set(['plas','slat','cut','blackw','whiteg','skirt','marblew']);
+const DARK=new Set(['sky','meshb','plas','slat','cut','blackw','ceilf','revg','ceil','ceilp','glow','glowb','clear','wallscr','mon','tvs','led','marble','gtile','plank','carpetg','rug','oakf','pave','asph']);
 const WORLD_UV={clada:.5,cladb:.5,cladc:.5,stonep:.8,slat:2.6,marble:.42,gtile:1.4,plank:.42,carpetg:.5,rug:.4,oakf:.6,oak:.8,doorw:.7,ceilp:2.6,pave:.5,earth:.244,turf:1.11,field:.4,savan:.4,soil:.4,ochre:.4,white:.42,dark:.42,concrete:.35,road:.1,sand:.09,pebble:.48,stone:.5,mesh:4,grating:1.6,wood:.6,galv:.5};
 export class Kit{
   constructor(mats){this.m=mats;this.b={};this.panels=[];this.zones=[];this.stones=[];this.signs=[];this.people=[];this.fences=[];this.solids=[];this.lamps=[];this.stack=[new THREE.Matrix4()];}
@@ -252,7 +267,7 @@ export class Kit{
       im.receiveShadow=true;group.add(im);}for(const key in this.b){const [part,k]=key.split('|'),gs=this.b[key];let n=0;for(const g of gs)n+=g.attributes.position.count;const P=new Float32Array(n*3),N=new Float32Array(n*3),U=new Float32Array(n*2);let o=0;
       for(const g of gs){P.set(g.attributes.position.array,o*3);N.set(g.attributes.normal.array,o*3);U.set(g.attributes.uv.array,o*2);o+=g.attributes.position.count;g.dispose();}
       const G=new THREE.BufferGeometry();G.setAttribute('position',new THREE.BufferAttribute(P,3));G.setAttribute('normal',new THREE.BufferAttribute(N,3));G.setAttribute('uv',new THREE.BufferAttribute(U,2));
-      const m=new THREE.Mesh(G,this.m[k]);m.name=k;m.userData.part=part;m.receiveShadow=true;m.castShadow=!['sand','pebble','road','grating','earth','turf','field','savan','veg','wire'].includes(k)&&!DARK.has(k);m.userData.cs=m.castShadow;group.add(m);}
+      const m=new THREE.Mesh(G,this.m[k]);m.name=k;m.userData.part=part;m.receiveShadow=!FLATS.has(k);m.castShadow=!['sand','pebble','road','grating','earth','turf','field','savan','veg','wire'].includes(k)&&!DARK.has(k);m.userData.cs=m.castShadow;group.add(m);}
     this.b={};for(const q of this.signs){const g=new THREE.PlaneGeometry(q.w,q.h);g.applyMatrix4(q.m);const m=new THREE.Mesh(g,signMat(q.kind));m.name='sign-'+q.kind;m.userData.part=q.part;m.castShadow=false;m.receiveShadow=true;group.add(m);}return group;}
 }
 // buildings and fire walls are kept as separate parts, so the studio can hide them or make them see-through

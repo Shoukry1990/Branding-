@@ -1,4 +1,4 @@
-import { PASS, THREE, Kit, makeMaterials, loadSurfaces } from './kit.js';
+import { PASS, THREE, Kit, makeMaterials, loadSurfaces, setLight } from './kit.js';
 import { makeLook } from './look.js';
 import { AREAS, PARTS } from './areas.js';
 import { TYPES, CONCEPTS, EVENT, buildItem, disposeItem, loadLogos, sizeOf, extras, seatsOf, curveOf, lenOf, drawArt, FACE, kind } from './items.js';
@@ -221,7 +221,7 @@ let opening=0;
 async function open(a){const me=++opening;closeArea();cur=a;mode='edit';walk=false;$('studio').hidden=false;document.body.style.overflow='hidden';$('studio').className='bare';$('load').hidden=false;$('nm').textContent=nameOf(a);$('bClean').setAttribute('aria-pressed','false');$('bPhoto').hidden=!!a.nophoto;$('photo').src=$('under').src='./img/'+a.photo;$('photo').style.cssText='opacity:1;transition:none';show('');bar(12,'Opening '+nameOf(a));await wait(40);
   await loadSurfaces();try{engine();}catch(e){bar(100,'This browser could not start 3D. Open the page in Chrome or Safari.');return;}
   await loadLogos();bar(35,'Building the equipment');await wait(30);if(me!==opening)return;
-  kit=new Kit(mats);a.build(kit);bar(70,'Placing the details');await wait(30);if(me!==opening)return;
+  kit=new Kit(mats);a.build(kit);await setLight(a.lm);if(me!==opening)return;bar(70,'Placing the details');await wait(30);if(me!==opening)return;
   world=kit.build(innerWidth<900?4200:9000);if(kit.nature){try{const nt=await import('./nature.js'),w0=world;await nt.plantCabinda(w0,innerWidth<900||innerHeight<500);windT=nt.windT;}catch(e){console.warn('plants',e);}if(me!==opening)return;}mapSite();crowdG=new THREE.Group();scene.add(crowdG);group=new THREE.Group();zoneG=new THREE.Group();zoneG.visible=false;scene.add(world,group,zoneG);
   panels=kit.panels.map((p,i)=>{const h=p.y1-p.y0,m=new THREE.Mesh(new THREE.PlaneGeometry(p.w,h));m.position.set(p.x,(p.y0+p.y1)/2,p.z);m.rotation.y=p.ry;m.updateMatrixWorld();m.userData={i,p};return m;});
   for(const z of kit.zones){const c={live:'#ff2a2a',pit:'#ffb000',route:'#2f8bff',pipe:'#ffb000'}[z.kind];const m=new THREE.Mesh(new THREE.BoxGeometry(z.x1-z.x0,.06,z.z1-z.z0),new THREE.MeshBasicMaterial({color:c,transparent:true,opacity:.36,depthWrite:false}));m.position.set((z.x0+z.x1)/2,.3,(z.z0+z.z1)/2);m.userData.kind=z.kind;zoneG.add(m);}
@@ -681,8 +681,8 @@ function gameStep(now){const dt=Math.min(.06,(now-stepT)/1000);stepT=now;const h
   h.pose(dt);h.place();steps(h,mv,run);
   // camera: behind the shoulder, pulled in when something solid is in the way
   const e=h.b.h/100,first=G.first&&!tour,tx=h.x,ty=h.y+(first?e-.12:e-.42),tz=h.z,cp=Math.cos(G.pitch),dx=-Math.sin(G.yaw)*cp,dy=Math.sin(G.pitch),dz=-Math.cos(G.yaw)*cp;let D=first?.01:G.dist;
-  if(!first){for(let s=.5;s<=D;s+=.15){const x=tx+dx*s,y=ty+dy*s,z=tz+dz*s;if(high(x,z)>y-.05){D=Math.max(.7,s-.35);break;}}G.d=G.d===undefined?D:G.d+(D-G.d)*Math.min(1,dt*(D<G.d?14:3));D=G.d;}
-  const sx=first?0:-dz/cp*.34,sz=first?0:dx/cp*.34;cam.position.set(tx+dx*D+sx,Math.max(.3,ty+dy*D+(first?0:.12)),tz+dz*D+sz);if(first)cam.position.addScaledVector(new THREE.Vector3(Math.sin(G.yaw),0,Math.cos(G.yaw)),.14);
+  if(!first){for(let s=cur.indoor?.15:.5;s<=D;s+=cur.indoor?.08:.15){const x=tx+dx*s,y=ty+dy*s,z=tz+dz*s;if(high(x,z)>y-.05){D=Math.max(cur.indoor?.12:.7,s-.35);break;}}G.d=G.d===undefined?D:G.d+(D-G.d)*Math.min(1,dt*(D<G.d?14:3));D=G.d;}
+  const sf=cur.indoor?Math.min(.34,D*.3):.34,sx=first?0:-dz/cp*sf,sz=first?0:dx/cp*sf;cam.position.set(tx+dx*D+sx,Math.max(.3,ty+dy*D+(first?0:.12)),tz+dz*D+sz);if(first)cam.position.addScaledVector(new THREE.Vector3(Math.sin(G.yaw),0,Math.cos(G.yaw)),.14);
   ctl.target.set(cam.position.x-dx*4,cam.position.y-dy*4,cam.position.z-dz*4);cam.lookAt(ctl.target);const F=viewFov()+(run&&mv?7:2);if(Math.abs(cam.fov-F)>.1){cam.fov+=(F-cam.fov)*Math.min(1,dt*4);cam.updateProjectionMatrix();}h.o.visible=!first&&D>.75;dirty=2;if(walk)mini(h);}
 /* look around, zoom, tap to talk or to walk */
 {const st=$('stage'),P=new Map();let d0=0;const on=()=>walk||(mode==='tour'&&tour);
