@@ -1,5 +1,6 @@
-// The 8 site areas. Each one is modelled from its photo: `cam` matches the photo's viewpoint, `view` is the wider working view.
+// The site areas. Each one is modelled from its photo: `cam` matches the photo's viewpoint, `view` is the wider working view.
 // Units are metres, estimated from the photos. spots = [x, z, facing] on the ground; walls = [x, y, z] hero points on banner surfaces.
+import { drccAreas, DPARTS } from './drcc.js';
 const D=Math.PI/180;
 
 function trBay(k){ // shared by the two photos of the large power transformer
@@ -47,7 +48,7 @@ function mvYard(k){ // shared by the two photos of the green transformer and cab
 }
 
 // plain-language guide to the equipment, shown as pins on the model
-export const PARTS={
+export const PARTS={...DPARTS,
  fnc:['Site fence','Green panel fence on a concrete kerb. The first thing visitors pass, and the best place for boards.'],
  cab:['Site office','White cabin inside the fence.'],
  wtk:['Water tank','Clean water for the site.'],
@@ -73,7 +74,7 @@ export const PARTS={
  cab:['Control cabinet','Runs the cooling and protection. The door must stay free to open.'],
 };
 const FD=[-.3109,-.9504],FR=Math.PI-Math.atan2(.9504,.3109);// the fence runs away from the camera, slightly to the left
-export const AREAS=[
+export const AREAS=[...drccAreas(),
 {id:'cabinda',geo:{n:'Cabinda, Angola',lat:-5.55,lon:12.2,tz:'Africa/Luanda'},plan:{big:'fboard',bs:1,bays:[[2.84,1.35,-11.4],[4.4,1.35,-6.6]],row:[[-1.6,-15],[-1.6,-19],[-1.6,-23],[-9.4,-15],[-9.4,-19],[-9.4,-23]],ry:0,focus:[.8,-21,-20*D],carpet:[-5.5,-17,0],people:[-3.2,-12,10*D]},arch:[-5.5,-12,0],sky:'clouds',ground:{at:[-6,-12],dir:'-z',w:[10,60,34],l:[10,70,48]},openNote:'Red earth. Level it before the grass carpet goes down.',event:{view:[[-6,13,4],[-6,0,-30]],tent:[-5.5,-38,0,12,20],route:[-5.5,-9,-5.5,-16,-5.5,-27.4]},
  labels:[['fnc',2.6,2.4,-12],['cab',8.2,3.2,-10],['wtk',5.9,2.4,-9.6],['gnd',-6,.4,-30],['snd',-22,2.2,-27]],photo:'cabinda.jpg',aspect:4/3,name:'Cabinda, Angola',text:'Solar project site: the green fence, bare earth, then the grass carpet and event canopy',
  cam:{pos:[0,1.6,0],look:[0,1.606,-10],fov:58.06},view:{pos:[-9.5,6.4,4],look:[.2,.2,-13]},
