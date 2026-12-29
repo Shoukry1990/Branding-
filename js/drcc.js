@@ -22,7 +22,7 @@ export const DPARTS={
  dgr:['Main entrance','Revolving door in the glazed bay, with steps, rails and a canopy. Which side it is on is an assumption until we have a photo.','drcc-in'],
  df2:['Second floor','Meeting room, lift lobby, pantry and offices.','drcc-2'],
  df3:['Third floor','The control room and the VIP viewing lounge.','drcc-3'],
- df4:['Management floor','The 20-seat room above the control room, the library and the cafeteria.','drcc-4'],
+ df4:['Third floor mezzanine','The 20-seat room above the control room, the library and the cafeteria.','drcc-4'],
  dbay:['Glazed bay','A 3 m wide strip of glass that runs up the building beside the lifts.'],
  dclad:['Cladding boxes','Boxes of five different depths. The rhythm shifts on every floor, as the plans show.'],
  dpan:['Pantry','Small kitchen point with bar stools, useful for coffee.'],
@@ -255,14 +255,14 @@ function F4(k,t0,sh=1){const t=more(k,t0),{desk,exec,side,chair,arm,copier,round
 const stack=k=>E=>{for(const[f,y]of[[F2,10.3],[F3,14.3],[F4,18.3]])k.at(0,0,0,()=>f(k,tools(k),0),y+E);};
 /* ================= the areas ================= */
 export function drccAreas(){return[
-{id:'drcc',nophoto:1,sh:44,mid:[0,0],grp:'DRCC',geo:{n:'the Nile Delta',lat:30.8,lon:31,tz:'Africa/Cairo'},photo:'drcc.jpg',aspect:4/3,name:'DRCC, whole building',text:'All five storeys from outside, with the second, third and management floors inside',
+{id:'drcc',nophoto:1,sh:44,mid:[0,0],grp:'DRCC',geo:{n:'the Nile Delta',lat:30.8,lon:31,tz:'Africa/Cairo'},photo:'drcc.jpg',aspect:4/3,name:'DRCC, whole building',text:'All five storeys from outside, with the second floor, the third floor and its mezzanine inside',
  cam:{pos:[-24,7,34],look:[1,10.2,-4],fov:46},view:{pos:[-25,8.5,34],look:[1.5,9.6,-4]},
  plan:{big:'facade',bs:1.7,bays:[[-15.5,13.4,1.52],[-5.5,13.4,1.52],[6.5,13.4,1.52]],row:[[9.2,8],[9.2,11.4],[9.2,14.8],[18.9,8],[18.9,11.4],[18.9,14.8]],ry:0,focus:[3.6,7.2,0],carpet:[14.03,8,0],people:[12,10,180*D]},arch:[14.03,16.6,0],
  cater:[[-22,5,5,16.6]],labels:[['dgr',14,3.4,1.6],['df2',-20,12.6,1.6],['df3',-12,16.6,1.6],['df4',-2,20.6,1.6],['dbay',14,14,1],['dclad',22,9,1.6]],
  sets:[{id:'dr-day',n:'Inauguration day',d:'Large façade banners, red carpet to the door, stage, seats and a coffee point',t:'The Delta is connected',sub:'Delta regional control centre',view:[[-22,9,36],[3,6.4,-2]],items:[['facade',{at:[-14,14.6,1.52],s:2.3}],['drop',{at:[1,14.6,1.52],s:2,col:'white'}],['drop',{at:[8.6,14.6,1.52],s:2,col:'white'}],['route',{pts:[14.03,17.6,14.03,11,14.03,4.4],W:2.4,opt:{rope:'on',flags:'both'}}],['arch',{x:14.03,z:17.2}],['stage',{x:-11,z:7.4,W:10,L:4}],['chairs',{x:-11,z:14.2,W:11,L:6}],['coffee',{x:2.6,z:6.2,ry:0,col:'white',t:'Coffee break',sub:'Help yourself'}],['juice',{x:5.6,z:6.2,ry:0,t:'Fresh and cold'}],['cocktail',{x:1.8,z:9.8,col:'white'}],['cocktail',{x:4.4,z:10.6,col:'white'}],['cocktail',{x:6.8,z:9.6,col:'white'}],['cocktail',{x:3,z:13,col:'white'}],['pole',{x:20.6,z:9}],['pole',{x:22.8,z:9}],['pole',{x:25,z:9}]]}],
  build(k){whole(k,stack(k));},spots:[[3.6,7.2,0],[-4,7.2,0],[-12,7.2,0],[9.2,8,0],[18.9,8,0],[9.2,13,0],[18.9,13,0],[-18,8,0],[-18,13,0],[-6,13,0]],walls:[[-15.5,13.4,1.52],[-5.5,13.4,1.52],[6.5,13.4,1.52],[20,13.4,1.52],[-10,3,1.52],[0,3,1.52],[-24.3,12,-10.5]]},
 
-{id:'drcc-in',indoor:1,ceil:(x,z)=>z<-3.4?0:Math.hypot(x,z)<3.7?4.3:3.3,mid:[0,-2],inside:[-9.4,-20.6,9.4,12.4],grp:'DRCC',geo:{n:'the Nile Delta',lat:30.8,lon:31,tz:'Africa/Cairo'},photo:'drcc-in.jpg',aspect:4/3,name:'DRCC, entrance hall',text:'The first impression: steps, revolving door, round wooden lobby and security gates',
+{id:'drcc-in',indoor:1,ceil:(x,z)=>z<-3.4?0:Math.hypot(x,z)<3.7?4.3:3.3,mid:[0,-2],inside:[-9.4,-20.6,9.4,12.4],grp:'DRCC',geo:{n:'the Nile Delta',lat:30.8,lon:31,tz:'Africa/Cairo'},photo:'drcc-in.jpg',aspect:4/3,name:'DRCC, ground floor entrance',text:'The first impression: steps, revolving door, round wooden lobby and security gates',
  note:'No plan of this floor was sent, so sizes here come from the photo.',
  cam:{pos:[-.15,1.62,6.1],look:[-.1,1.93,-3],fov:59},view:{pos:[-5.6,3.4,-12.6],look:[-.2,1.75,-3.6]},
  plan:{big:'facade',bs:.72,bays:[[-6.9,1.7,7.5],[6.9,1.7,7.5]],row:[[-2.6,-6.4],[2.6,-6.4],[-2.6,-9.4],[2.6,-9.4],[-2.6,-12.4],[2.6,-12.4]],ry:180*D,focus:[-4.4,4.1,25*D],carpet:[0,-8.6,0],people:[1.2,6.6,180*D]},arch:[0,-14.5,180*D],
@@ -291,7 +291,15 @@ export function drccAreas(){return[
   t.at(5.9,6.3,-90,()=>{k.box('whiteg',2.6,1.05,.7);k.box('oak',2.7,.05,.85,0,1.05,0);k.box('slat',2.5,.8,.02,0,.12,.36);});t.chair(7.1,6.3,-90);t.arm(-6.9,9.2,90);t.arm(-6.9,10.3,90);t.tri(-5.8,9.8,20);t.plant(-7.3,4.1,1.3);t.plant(7.3,4,1.3);t.plant(7.3,11.8,1.3);},
  spots:[[-3.4,-7,180*D],[3.4,-7,180*D],[-4.4,4.4,20*D],[4.4,4.4,-20*D],[-5.6,6.4,60*D],[-3.4,-10,180*D],[3.4,-10,180*D],[-5,-6.4,180*D],[5,-6.4,180*D],[0,11,180*D]],walls:[[-7.85,1.7,8],[7.85,1.7,9],[-5.7,4,-5.1],[5.7,4,-5.1],[-5,1.7,3.32]]},
 
-{id:'drcc-3',lm:'f3',indoor:1,mid:[0,0],inside:[-23.6,-10.1,23.6,10.1],grp:'DRCC',ceil:(x,z)=>x<-10.4?6.6:3,geo:{n:'the Nile Delta',lat:30.8,lon:31,tz:'Africa/Cairo'},photo:'drcc-3.jpg',aspect:4/3,name:'DRCC, control room floor',text:'Third floor: the double-height control room, the VIP viewing lounge and the offices',
+{id:'drcc-2',lm:'f2',indoor:1,mid:[0,0],inside:[-23.6,-10.1,23.6,10.1],grp:'DRCC',ceil:3,geo:{n:'the Nile Delta',lat:30.8,lon:31,tz:'Africa/Cairo'},photo:'drcc-2.jpg',aspect:4/3,name:'DRCC, second floor',text:'Meetings and offices: the lift lobby, the ten-seat meeting room and the pantry',
+ cam:{pos:[12.8,1.72,.15],look:[6.8,1.15,1.25],fov:73},view:{pos:[9,23,19],look:[6.8,0,.8]},
+ plan:{big:'facade',bs:.66,bays:[[10.2,1.6,-1.52],[10.2,1.6,3.74]],row:[[13.7,-2.7],[13.7,.7],[13.7,1.9],[13.7,3.1]],ry:90*D,focus:[15.4,4.75,180*D],carpet:null,people:[14.6,1.4,-90*D]},
+ cater:[[13.5,-3.1,17.4,3.4]],labels:[['dmr',9.8,2.4,1.2],['dhall',15.6,2.4,1],['dpan',14,2.4,8],['dcrt',3.3,2.4,1],['dcor',-4,2.4,-2.4]],
+ sets:[{id:'dr-meet',n:'Client meeting day',d:'Welcome sign at the lifts, branded meeting room, coffee outside the door',t:'Welcome',sub:'Delta regional control centre',view:[[12.5,8.2,11],[11.6,.4,1.2]],items:[['rollup',{x:14,z:-2.75,ry:20*D}],['coffee',{x:13.9,z:3,ry:90*D,s:.8,t:'Coffee break',sub:'Help yourself'}],['cocktail',{x:15.6,z:1.6,col:'white'}],['totem',{x:17.2,z:4.4,ry:200*D,col:'ink',s:.9}],['banner',{at:[10,1.9,-1.35],s:.75,col:'white'}]]}],
+ build(k){k.at(U0,V0,0,()=>F2(k,tools(k)));},
+ spots:[[14.2,-.8,90*D],[14.2,1,90*D],[14.2,3,90*D],[15.4,4.7,180*D],[9,4.7,180*D],[3,4.7,180*D],[-1,-2.4,0],[6,-2.4,0],[-13,-2.4,0],[12,.9,-90*D]],walls:[[10.2,1.9,-1.35],[10.2,1.6,-1.52],[10.2,1.6,3.74],[13.2,1.6,1.6],[13.6,1.6,-3.2],[15.6,1.6,7.6],[-15.6,1.6,.1]]},
+
+{id:'drcc-3',lm:'f3',indoor:1,mid:[0,0],inside:[-23.6,-10.1,23.6,10.1],grp:'DRCC',ceil:(x,z)=>x<-10.4?6.6:3,geo:{n:'the Nile Delta',lat:30.8,lon:31,tz:'Africa/Cairo'},photo:'drcc-3.jpg',aspect:4/3,name:'DRCC, third floor',text:'Control room floor: the double-height control room, the VIP viewing lounge and the offices',
  cam:{pos:[-11.2,1.5,3.7],look:[-20,2.2,1.5],fov:84},view:{pos:[-4,23,19],look:[-7,0,.6]},
  plan:{big:'facade',bs:.68,bays:[[-14.9,1.6,-6.35],[-14.9,1.6,8.75]],row:[[-12.2,-3.4],[-12.2,-1.9],[-12.2,3.6],[-12.2,5.1]],ry:-90*D,focus:[-14.6,7.6,155*D],carpet:null,people:[-11.7,4.4,-90*D]},
  cater:[[13.5,-3.1,17.4,3.4]],labels:[['dcr',-15,3,1],['dvw',-21.4,5,1],['dvip',-6,2.2,1],['dcor',4,2.2,-2.4],['dcrt',3.3,2.4,1],['dhall',15.6,2.4,1]],
@@ -299,7 +307,7 @@ export function drccAreas(){return[
  build(k){k.at(U0,V0,0,()=>F3(k,tools(k)));},
  spots:[[-12.2,-3.4,-90*D],[-12.2,5.2,-90*D],[-14.6,7.6,155*D],[-14.5,-5.4,25*D],[14.4,-.6,90*D],[14.4,3,90*D],[-3.6,-1,180*D],[0,-2.4,0],[6,-2.4,0],[0,4.6,180*D],[9,4.6,180*D],[14.6,4.6,180*D]],walls:[[-4.8,1.6,-1.5],[-4.8,1.6,3.5],[10,1.6,-1.52],[-14.9,1.6,-6.35],[11,1.6,-3.2],[-14.9,1.6,8.75],[10,1.6,3.75],[15.6,1.6,6.5]]},
 
-{id:'drcc-4',lm:'f4',indoor:1,mid:[0,0],inside:[-23.6,-10.1,23.6,10.1],grp:'DRCC',ceil:3,geo:{n:'the Nile Delta',lat:30.8,lon:31,tz:'Africa/Cairo'},photo:'drcc-4.jpg',aspect:4/3,name:'DRCC, management floor',text:'Fourth level: the 20-seat room above the control room, the management hall and the cafeteria',
+{id:'drcc-4',lm:'f4',indoor:1,mid:[0,0],inside:[-23.6,-10.1,23.6,10.1],grp:'DRCC',ceil:3,geo:{n:'the Nile Delta',lat:30.8,lon:31,tz:'Africa/Cairo'},photo:'drcc-4.jpg',aspect:4/3,name:'DRCC, third floor mezzanine',text:'Management level: the 20-seat room above the control room, the management hall and the cafeteria',
  cam:{pos:[-11.2,1.75,1.1],look:[-19,-3.4,.9],fov:66},view:{pos:[9,23,19],look:[6.8,0,.8]},
  plan:{big:'facade',bs:.66,bays:[[10.2,1.6,-1.52],[10.2,1.6,3.74]],row:[[14,-2.7],[14,.7],[14,1.9],[14,3.1]],ry:90*D,focus:[15.4,4.75,180*D],carpet:null,people:[14.6,1.4,-90*D]},
  cater:[[13.5,-3.1,17.4,3.4]],labels:[['dmp',-6,2.4,1],['dcr',-15,-1,1],['dcaf',12,2.4,8],['dhall',15.6,2.4,1],['dlib',10,2.4,1],['dcrt',3.3,2.4,1]],
@@ -307,11 +315,4 @@ export function drccAreas(){return[
  build(k){k.at(U0,V0,0,()=>F4(k,tools(k)));},
  spots:[[14.2,-.8,90*D],[14.2,1,90*D],[14.2,3,90*D],[15.4,4.7,180*D],[9,4.7,180*D],[3,4.7,180*D],[-1,-2.4,0],[6,-2.4,0]],walls:[[10.2,1.6,-1.52],[10.2,1.6,3.74],[-1.4,1.6,.9],[11,1.6,5.65],[1.4,1.6,-3.3],[11,1.6,-3.3],[8.2,1.6,7.2],[15.6,1.6,7.6]]},
 
-{id:'drcc-2',lm:'f2',indoor:1,mid:[0,0],inside:[-23.6,-10.1,23.6,10.1],grp:'DRCC',ceil:3,geo:{n:'the Nile Delta',lat:30.8,lon:31,tz:'Africa/Cairo'},photo:'drcc-2.jpg',aspect:4/3,name:'DRCC, meeting floor',text:'Second floor: the lift lobby, the ten-seat meeting room and the pantry',
- cam:{pos:[12.8,1.72,.15],look:[6.8,1.15,1.25],fov:73},view:{pos:[9,23,19],look:[6.8,0,.8]},
- plan:{big:'facade',bs:.66,bays:[[10.2,1.6,-1.52],[10.2,1.6,3.74]],row:[[13.7,-2.7],[13.7,.7],[13.7,1.9],[13.7,3.1]],ry:90*D,focus:[15.4,4.75,180*D],carpet:null,people:[14.6,1.4,-90*D]},
- cater:[[13.5,-3.1,17.4,3.4]],labels:[['dmr',9.8,2.4,1.2],['dhall',15.6,2.4,1],['dpan',14,2.4,8],['dcrt',3.3,2.4,1],['dcor',-4,2.4,-2.4]],
- sets:[{id:'dr-meet',n:'Client meeting day',d:'Welcome sign at the lifts, branded meeting room, coffee outside the door',t:'Welcome',sub:'Delta regional control centre',view:[[12.5,8.2,11],[11.6,.4,1.2]],items:[['rollup',{x:14,z:-2.75,ry:20*D}],['coffee',{x:13.9,z:3,ry:90*D,s:.8,t:'Coffee break',sub:'Help yourself'}],['cocktail',{x:15.6,z:1.6,col:'white'}],['totem',{x:17.2,z:4.4,ry:200*D,col:'ink',s:.9}],['banner',{at:[10,1.9,-1.35],s:.75,col:'white'}]]}],
- build(k){k.at(U0,V0,0,()=>F2(k,tools(k)));},
- spots:[[14.2,-.8,90*D],[14.2,1,90*D],[14.2,3,90*D],[15.4,4.7,180*D],[9,4.7,180*D],[3,4.7,180*D],[-1,-2.4,0],[6,-2.4,0],[-13,-2.4,0],[12,.9,-90*D]],walls:[[10.2,1.9,-1.35],[10.2,1.6,-1.52],[10.2,1.6,3.74],[13.2,1.6,1.6],[13.6,1.6,-3.2],[15.6,1.6,7.6],[-15.6,1.6,.1]]},
 ];}
