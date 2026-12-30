@@ -54,21 +54,21 @@ export function makeMaterials(){
   const peb=photo('pebble'),pebB=photo('pebble',false);
   const all={
     white:S('#f0eced',{map:stucco,bumpMap:relief,bumpScale:.9,roughness:.95}), dark:S('#8f8082',{map:stucco,bumpMap:relief,bumpScale:.9,roughness:.95}), stone:S('#77777b',{map:grain,roughness:1}),
-    concrete:S('#b5b0a6',{map:grain,roughness:.95}), road:grit(S('#c9c6bf',{map:roadTex(false),bumpMap:roadTex(true),bumpScale:1.2,roughness:.93}),.34), sand:grit(S('#e6c597',{map:sandT,roughness:1}),.26),
-    earth:grit(S('#f3dccb',{map:photo('earth'),bumpMap:photo('earth',false),bumpScale:2.2,roughness:1}),.3,.5), turf:S('#ffffff',{map:photo('turf'),bumpMap:photo('turf',false),bumpScale:3,roughness:1}), field:grit(S('#8aa35c',{map:photo('turf'),roughness:1}),.3,.7),
+    concrete:S('#b5b0a6',{map:grain,roughness:.95}), road:grit(S('#b9b6ac',{map:roadTex(false),bumpMap:roadTex(true),bumpScale:1.2,roughness:.93}),.34), sand:grit(S('#e4bd8c',{map:sandT,roughness:1}),.26),
+    earth:grit(S('#e9cfbd',{map:photo('earth'),bumpMap:photo('earth',false),bumpScale:2.2,roughness:1}),.3,.5), turf:S('#ffffff',{map:photo('turf'),bumpMap:photo('turf',false),bumpScale:3,roughness:1}), field:grit(S('#8aa35c',{map:photo('turf'),roughness:1}),.3,.7),
     savan:savanna(S('#ffffff',{map:photo('turf'),roughness:1})),
     veg:S('#ffffff',{map:vegTex(),alphaTest:.45,side:THREE.DoubleSide,roughness:1}), leaf:S('#4f7d2f',{roughness:.75,side:THREE.DoubleSide}), bark:S('#7b6a58',{roughness:1}), soil:S('#a67a66',{map:photo('earth'),roughness:1}), ochre:S('#e3b061',{map:photo('earth'),roughness:1}),
     vgreen:S('#1f9a35',{roughness:.45,metalness:.1}), wire:S('#ffffff',{map:wireTex(),transparent:true,alphaTest:.1,depthWrite:false,side:THREE.DoubleSide,roughness:.5}), cabin:S('#eceff0',{roughness:.55}), tankg:S('#9fd3bd',{roughness:.35}), cont:S('#2f5f98',{roughness:.6,metalness:.2}), pv:S('#141c2c',{map:pvTex(),roughness:.18,metalness:.35}),
-    pebble:S('#fff6ec',{map:peb,bumpMap:pebB,bumpScale:4,roughness:.92}),
+    pebble:S('#f1e2d3',{map:peb,bumpMap:pebB,bumpScale:4,roughness:.92}),
     steel:S('#c6ccd0',{metalness:.35,roughness:.5}), pipe:S('#aeb6bc',{metalness:.6,roughness:.36}), iron:S('#6e7478',{metalness:.5,roughness:.5}),
-    beige:S('#d3cfbd',{roughness:.5}), beigeD:S('#b9b5a4',{roughness:.6}), teal:S('#62bdbb',{roughness:.45}), green:S('#3c7a64',{roughness:.5}),
+    khaki:S('#b3aa92',{roughness:.5}), khakiD:S('#9a917b',{roughness:.6}), beige:S('#d3cfbd',{roughness:.5}), beigeD:S('#b9b5a4',{roughness:.6}), teal:S('#4b9b9a',{roughness:.45}), green:S('#326c5c',{roughness:.5}),
     gis:S('#dad3c0',{roughness:.42,metalness:.1}), ins:S('#33201c',{roughness:.28,metalness:.05}), alu:S('#d3d8db',{metalness:.55,roughness:.42}),
     red:S('#d02a22',{roughness:.45}), yellow:S('#e9b021',{roughness:.5}), blue:S('#1c86d8',{roughness:.45}), copper:S('#c98a72',{metalness:.5,roughness:.4}), coupling:S('#b4492f',{roughness:.6}),
-    black:S('#17181a',{roughness:.55}), rust:S('#74503d',{roughness:.85,metalness:.2}), wood:S('#c19a6b',{map:noiseTex('#ffffff',.22,2500,256,true,21),roughness:.95}),
+    black:S('#17181a',{roughness:.55}), rust:S('#74503d',{roughness:.85,metalness:.2}), wood:S('#ffffff',{map:woodTex(),roughness:.95}),
     fabric:S('#f3f1ec',{roughness:.9}), glass:S('#2f3a44',{roughness:.15,metalness:.6}), louvre:S('#8d959b',{roughness:.6}), cabinet:S('#5d6b68',{roughness:.55}), galv:S('#a7adb0',{metalness:.45,roughness:.5,map:grain}),
     pit:S('#2a2b2d',{roughness:1}), skin:S('#a9744f'), vest:S('#d6f03a',{emissive:'#7c8f10',emissiveIntensity:.25}), navy:S('#24344d'), helmet:S('#f4f5f5',{roughness:.35}),
     mesh:new THREE.MeshStandardMaterial({map:meshTex(),transparent:true,alphaTest:.12,depthWrite:false,side:THREE.DoubleSide,roughness:.42,metalness:.35}), fence:S('#cdd4d8',{metalness:.5,roughness:.36}),
-    grating:S('#ffffff',{map:gratTex(),roughness:.5,metalness:.4}),
+    grating:S('#d2d4d4',{map:gratTex(),roughness:.5,metalness:.4}),
     lamp:S('#fffbe8',{emissive:'#fff2c4',emissiveIntensity:0}),
     conc:grit(S('#dccfc5',{map:concTex(false),bumpMap:concTex(true),bumpScale:.8,roughness:.9}),.16,.16), dust:grit(S('#cdb898',{map:grain,roughness:1}),.4,.5),
     // indoor finishes
@@ -106,6 +106,9 @@ const concTex=bump=>tex(canvas(2048,2048,(g,w,h)=>{const r=rng(63);g.fillStyle=b
   if(!bump)for(let i=0;i<70;i++){g.fillStyle=`rgba(70,64,60,${.08+r()*.2})`;g.beginPath();g.ellipse(r()*w,r()*h,2+r()*9,2+r()*6,r()*3,0,7);g.fill();}
   g.strokeStyle=bump?'#2a2a2a':'rgba(104,94,88,.55)';g.lineWidth=5;g.strokeRect(0,0,w,h);}),!bump);
 const frondTex=()=>tex(canvas(64,64,(g,w,h)=>{const c=['#3f6a2a','#4f7a33','#5d8439','#6f8f42','#48722f','#87994d','#3a6129','#a39a55'];c.forEach((q,i)=>{const z=g.createLinearGradient(0,h,0,0);z.addColorStop(0,'#33552a');z.addColorStop(.35,q);z.addColorStop(1,'#9aa35a');g.fillStyle=z;g.fillRect(i*8,0,8,h);});}),true,false);
+// scaffold boards that have been out in the sun: each board its own grey-brown, long grain, a few knots and nail stains
+const woodTex=()=>tex(canvas(1024,1024,(g,w,h)=>{const r=rng(21),c=['#a89174','#b59c7a','#9a8670','#ad9068','#a08e79','#bba27d','#94806a','#a98a64'];for(let b=0;b<8;b++){const y=b*128;g.fillStyle=c[b];g.fillRect(0,y,w,128);for(let i=0;i<230;i++){const v=r();g.fillStyle=v>.45?`rgba(66,48,32,${.04+r()*.16})`:`rgba(255,240,214,${.03+r()*.1})`;const l=120+r()*700,x=r()*w,yy=y+r()*126,t=.6+r()*1.8;g.fillRect(x,yy,l,t);g.fillRect(x-w,yy,l,t);}
+  for(let i=0;i<3;i++){const x=r()*w,yy=y+20+r()*88;g.strokeStyle='rgba(66,44,28,.4)';for(let k=3;k<15;k+=3){g.lineWidth=1.2;g.beginPath();g.ellipse(x,yy,k*2.1,k*.7,0,0,7);g.stroke();}g.fillStyle='rgba(60,38,24,.7)';g.beginPath();g.ellipse(x,yy,5,2.6,0,0,7);g.fill();}}}),true);
 const paveTex=()=>tex(canvas(1024,1024,(g,w,h)=>{const r=rng(23);for(let j=0;j<4;j++)for(let i=-1;i<3;i++){const x=(i+(j%2)*.5)*512,y=j*256,l=222+r()*22|0;g.fillStyle=`rgb(${l},${l-5},${l-14})`;g.fillRect(x,y,512,256);}for(let i=0;i<60000;i++){g.fillStyle=r()>.5?`rgba(255,255,255,${r()*.3})`:`rgba(70,62,52,${r()*.26})`;g.fillRect(r()*w,r()*h,1+r()*1.6,1+r()*1.6);}g.fillStyle='rgba(74,68,60,.75)';for(let j=0;j<4;j++){g.fillRect(0,j*256-2,w,4);for(let i=0;i<3;i++)g.fillRect((i+(j%2)*.5)*512-2,j*256,4,256);}}));
 // expanded metal: a fine diamond net, soft waves of light, and the frame behind showing through. One picture is 2 m wide and high
 const finTex=q=>tex(canvas(1024,1024,(g,w,h)=>{const r=rng(40+q);g.fillStyle=q===1?'#f1eee9':'#e9e7e4';g.fillRect(0,0,w,h);for(let i=0;i<60;i++){const x=r()*w,y=r()*h,R=70+r()*190,c=r()>.5?'255,250,238':'96,84,70';for(const X of[x-w,x,x+w])for(const Y of[y-h,y,y+h]){const z=g.createRadialGradient(X,Y,0,X,Y,R);z.addColorStop(0,`rgba(${c},.03)`);z.addColorStop(1,`rgba(${c},0)`);g.fillStyle=z;g.fillRect(X-R,Y-R,2*R,2*R);}}

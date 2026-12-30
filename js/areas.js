@@ -6,7 +6,7 @@ const D=Math.PI/180;
 function trBay(k){ // shared by the two photos of the large power transformer
   k.slab('sand',-90,-90,90,90,-.04);k.slab('pebble',-34,-7.4,34,13,.03);k.slab('road',-60,-16,60,-7.8,.05);
   k.dunes(-46,60,4);
-  const T=[];for(const dx of [-23,0,23])k.at(dx,0,0,()=>{const t=k.transformer({L:8.6,H:5.1,banks:8,bush:2.6,bushX:-1.4,bushGap:2.4,consX:3.1,consL:3});if(dx===0)T.push(...t);
+  const T=[];for(const dx of [-23,0,23])k.at(dx,0,0,()=>{const t=k.transformer({c:'khaki',c2:'khakiD',L:8.6,H:5.1,banks:8,bush:2.6,bushX:-1.4,bushGap:2.4,consX:3.1,consL:3});if(dx===0)T.push(...t);
     k.kerb(-6.3,-4,6.1,4.2);k.deluge(-6.1,-3.8,5.9,4,[1.9,4.6,6.9]);
     k.cyl('pipe',.17,7.1,-6.1,0,4);for(const y of [.55,1])k.cyl('coupling',.18,.08,-6.1,y,4);
     const tops=t.map(p=>p);[-5,-1.7,1.6].forEach((x,i)=>{const a=k.post(x,6.6,3.6,1.9,'steel'),g=k.gibPhase(x+1.8,10.2,19.5,{y:3.6,ring:['yellow','blue','red'][i],bl:2});k.sag(tops[i],a,.3);k.sag(a,g,.45);
@@ -108,7 +108,7 @@ export const AREAS=[...drccAreas(),
  cam:{pos:[1.9,10.9,12.6],look:[1.5,5.7,-2],fov:62},view:{pos:[-10,21,14],look:[.8,0,-9.5]},
  build(k){k.slab('sand',-300,-96,300,70,-.04);k.dunes(-90,170,8,620);k.stones.push([-6.6,-7.4,11.4,-4.2],[-6.5,4.6,11,9.6],[-26,8.4,-7.5,11],[12,-7,20,8]);
   k.slab('pebble',-26,-7.5,32,13,.03);k.slab('grating',-22,.5,-8,8,.07);k.slab('road',-70,-14.5,60,-8.2,.05);k.slab('road',-1.5,-46,4,-14,.05);
-  const t=[];k.at(2.4,1,0,()=>{t.push(...k.transformer({L:10,H:4,banks:10,bush:3,bushGap:2.7,bushX:.9,consX:-4.4,consL:4,bushLean:-.12}));k.kerb(-6.6,-3.9,6.9,4);k.deluge(-6.4,-3.7,6.7,3.8,[2.4,4.9]);});
+  const t=[];k.at(2.4,1,0,()=>{t.push(...k.transformer({c:'khaki',c2:'khakiD',L:10,H:4,banks:10,bush:3,bushGap:2.7,bushX:.9,consX:-4.4,consL:4,bushLean:-.12}));k.kerb(-6.6,-3.9,6.9,4);k.deluge(-6.4,-3.7,6.7,3.8,[2.4,4.9]);});
   [[-1.3,'blue'],[2.4,'red'],[6.2,'yellow']].forEach(([x,c],i)=>{const a=k.post(x,6.2,3.1,2.4,'steel','',.17),b=k.post(x,9.4,1.8,2.2,c,'',.2),p=t[i];k.sag([p[0]+2.4,p[1],p[2]+1],a,.4,'coupling',3);k.sag(a,b,.3,'coupling',3);});
   [-1.5,1.2,3.9,6.6].forEach((x,i)=>{const a=k.post(x,-4.6,2.7,1.4,'steel'),b=k.post(x-.5,-6.6,3.8,1.4,'',1);k.sag(b,a,.2);k.post(x+.8,-6.9,3.6,1.3);});
   k.firewall(-7,1.2,9,8.4,90*D);k.firewall(11.6,1.2,9,8.4,90*D);k.firewall(-25,1.2,9,8.4,90*D);
@@ -130,7 +130,7 @@ export const AREAS=[...drccAreas(),
   for(let i=0;i<9;i++){const t=i/9;k.box(i%2?'yellow':'black',.62,.24,.26,2.4+t*3+.3,0,-15.1-t*1.65+.15,29*D);}
   const row=(z,xs,h,ih,hd)=>{let p;xs.forEach(x=>{const a=k.post(x,z,h,ih,hd?'':'',hd);if(p)k.sag(p,a,.25);p=a;k.post(x+.75,z-.2,h-.05,ih,'','',.14);});};
   row(-13.4,[-9.5,-6.9,-4.6],4.6,1.6);row(-18.5,[-9,-5.4,-1.6,1.4],4.7,1.5,1);row(-23.5,[-9,-5,-1.5,2.2],4.4,1.5);row(-28.5,[-8,-4,0,3],4.4,1.4,1);row(-10.5,[-13,-10.6,-8],3.2,1.6,1);
-  k.at(-14,-17,90*D,()=>k.transformer({L:8,H:4,bush:2.6}));k.firewall(-3,-33.5,10,8.5,0);k.firewall(-14,-33.5,8,8.5,0);k.firewall(-19.5,-17,12,8,90*D);
+  k.at(-14,-17,90*D,()=>k.transformer({c:'khaki',c2:'khakiD',L:8,H:4,bush:2.6}));k.firewall(-3,-33.5,10,8.5,0);k.firewall(-14,-33.5,8,8.5,0);k.firewall(-19.5,-17,12,8,90*D);
   k.building(-16,-43,30,12,8,{name:'Control building',flood:3});
   k.at(15.6,-8,-Math.atan2(.8,.6)-Math.PI*0-90*D*0,()=>{});k.building(9.7,4.7,26,11,9.5,{name:'GIS building',ry:-100*D,flood:4});k.part='bld';for(const[x,z]of[[5.3,-7.4],[5,-5.4],[4.6,-3.4]])k.cyl('wood',.05,5.4,x,0,z,8);for(const y of [1.2,2.5,3.9])k.rod('rust',.03,[5.4,y,-7.8],[4.5,y,-2.8],8);k.box('wood',.9,.06,5,5.3,2.6,-5.4,9*D);k.part='';
   k.fence([[9,-28],[15,-31],[18,-38]],2.2,'Fire-water yard fence',-1);k.tank(19,-41,8,1.5,-25*D);k.tank(23,-45,8,1.5,-25*D);
@@ -194,3 +194,8 @@ export const AREAS=[...drccAreas(),
   for(const dx of [-15.4,0,15.4])k.zone('live',dx-5.6,-6,dx+5.9,3.4,'Transformer and cable box');k.zone('pit',-4.7,3.8,2.7,5.4,'Cable trench');k.zone('route',-60,9.8,60,13.6,'Site road');},
  spots:[[-6.8,7,15*D],[4.4,6.8,-10*D],[-4.2,7,8*D],[6.4,6.6,-15*D],[-1.6,7.2,0],[1.4,7.2,0],[-9.6,7,15*D],[9.4,7,-15*D],[0,9,0],[6.4,4.6,-20*D]],walls:[[-7.4,4.4,-.8],[7.4,4.4,-.8],[-7.7,4.4,4.2],[7.7,4.4,4.2],[0,7,-8.8]]},
 ];
+// every project gets the realistic picture, with its own sky and sun where its photo shows a different one
+const AZURE={top:'#3f82d8',mid:'#86b8f2',bot:'#d2e4f3',fog:'#d6dfe4'},SKY={aerial:{...AZURE,bot:'#e2e6ea',fog:'#e6ddce'},road:{top:'#23548f',mid:'#6d9bc9',bot:'#dde6ee',cl:1.5,fog:'#dcd9d0'},'tr-front':AZURE,'tr-corner':AZURE,gib:AZURE,'mv-frame':AZURE,'mv-wide':AZURE,cablebox:AZURE,cabinda:{top:'#4a88d8',mid:'#94bdee',bot:'#d8e6f1',gnd:'#b98f76',fog:'#cfdbe2',cl:.8}};
+for(const a of AREAS)a.real??={day:SKY[a.id]};
+// in the two cable-frame photos the sun stands ahead of the camera
+for(const a of AREAS)if(a.id==='mv-frame'||a.id==='mv-wide')a.sunp=[4,27,-25];

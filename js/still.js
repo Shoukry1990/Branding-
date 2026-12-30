@@ -1,4 +1,4 @@
-// The realistic picture for the DRCC areas. While the camera moves, one quick picture is drawn. When it rests, the light is
+// The realistic picture. While the camera moves, one quick picture is drawn. When it rests, the light is
 // worked out properly: many pictures, each lit from another point of the sun or of the sky, are averaged into one.
 import { THREE } from './kit.js';
 const VS='varying vec2 u;void main(){u=uv;gl_Position=vec4(position.xy,1.,1.);}';
