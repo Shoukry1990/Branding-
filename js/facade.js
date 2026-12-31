@@ -60,7 +60,7 @@ function shades(k,x0,n,z,s,two,W=5.2,D=5){for(let i=0;i<=n;i++){const x=x0+i*W;k
       const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(V,3));g.setAttribute('uv',new THREE.Float32BufferAttribute(new Array(V.length/3*2).fill(0),2));g.computeVertexNormals();k.add('shade',g);const u=[m[0],3.82,m[2]];for(const p of c)k.rod('cream',.045,[p[0],p[1]-.12,p[2]],u,8);k.rod('cream',.05,[X,3.45,zb],[x,3.45,zb],10);}}}
 // neighbours: plain blocks of flats with balconies
 function flats(k,x,z,w,d,n,ry,m='flatw'){k.at(x,z,ry,()=>{const H=n*3+1;k.box(m,w,H,d);k.box('concrete',w+.2,.25,d+.2,0,H,0);const c=Math.round(w/3.6);for(let f=0;f<n;f++)for(let i=0;i<c;i++){const X=-w/2+w*(i+.5)/c,y=f*3+1.1;if(i%3!==1){k.box('white',w/c-.3,.95,1.1,X,y-.55,d/2+.5);k.box('dim',w/c-.7,1.4,.05,X,y+.45,d/2+.01);}else for(const q of[-.7,.7])k.box('shut',.9,1.3,.08,X+q,y+.3,d/2+.02);}for(let f=0;f<n;f++)for(const q of[-.25,.25])k.box('shut',.08,1.3,.9,w/2+.02,f*3+1.4,d*q);});}
-function gate(k,x,z,ry,w=6){k.at(x,z,ry,()=>{k.box('metalb',w,2.5,.1,0,.12,0);for(const y of[.12,2.5])k.box('gap',w,.12,.16,0,y,0);for(const s of[-1,1])k.box('gap',.12,2.5,.16,s*w/2,.12,0);});}
+function gate(k,x,z,ry,w=6){k.at(x,z,ry,()=>{k.box('dim',w,2.5,.1,0,.12,0);for(const y of[.12,2.5])k.box('gap',w,.12,.16,0,y,0);for(const s of[-1,1])k.box('gap',.12,2.5,.16,s*w/2,.12,0);});}
 
 export function pylon(k,x,z,h){const P=(s,y)=>{const w=2.7*(1-y/h*.84);return[x+s[0]*w,y,z+s[1]*w];},C=[[-1,-1],[1,-1],[1,1],[-1,1]],N=9;for(const c of C)k.bar('steel',.17,P(c,0),P(c,h));
   for(let i=0;i<N;i++)for(let j=0;j<4;j++){const a=C[j],b=C[(j+1)%4];k.bar('steel',.08,P(a,h*i/N),P(b,h*(i+1)/N));k.bar('steel',.08,P(b,h*i/N),P(a,h*(i+1)/N));k.bar('steel',.08,P(a,h*(i+1)/N),P(b,h*(i+1)/N));}
@@ -74,7 +74,7 @@ export function revolving(k,x,z,y=0){k.at(x,z,0,()=>{k.cyl('reva',1.12,.32,0,2.2
    floors inside. The road is at 0, the building stands on a platform. Watch posts, guard rooms and cameras are left out on purpose. */
 export function whole(k,floors){const E=.85,T=ROOF+E;
   // ground: road all round, sand and town beyond the walls
-  k.nature='drcc';k.slab('dust',-430,-430,430,430,-.1);k.slab('conc',-31,-54,37.5,14.2,0,.1);k.slab('asph',37.5,2,190,16,-.01,.08);
+  k.nature='drcc';k.slab('dust',-430,-430,430,430,-.1);k.slab('conc',-31,-54,37.5,14.2,0,.1);k.slab('conc',25.3,14.2,37.5,19.6,0,.1);k.slab('conc',-1,19.6,46,31,0,.1);k.slab('conc',-31,21.6,-1,31,0,.1);k.slab('asph',46,22.5,190,30.5,-.01,.08);
   // platform with its grey retaining wall and rounded corners
   const plat=(m,g,y,h)=>{const S=new THREE.Shape(),x0=-27.4+g,x1=27.6-g,z0=-25.4+g,z1=5.2-g,r=3.6-g*.8;const P=(x,z)=>[x,-z];S.moveTo(...P(x0,z0+1));S.lineTo(...P(x0,z1));S.lineTo(...P(x1-r,z1));S.quadraticCurveTo(...P(x1,z1),...P(x1,z1-r));S.lineTo(...P(x1,z0+r));S.quadraticCurveTo(...P(x1,z0),...P(x1-r,z0));S.lineTo(...P(x0+1,z0));S.quadraticCurveTo(...P(x0,z0),...P(x0,z0+1));const e=new THREE.ExtrudeGeometry(S,{depth:h,bevelEnabled:false,curveSegments:14});e.rotateX(-Math.PI/2);k.add(m,e,new THREE.Matrix4().setPosition(0,y,0));};
   // the front of the platform stops before the steps: the pavement there is level with the road
@@ -90,25 +90,43 @@ export function whole(k,floors){const E=.85,T=ROOF+E;
   // low grey bollard lights along the edge
   const bol=(x,z,ry,y)=>k.at(x,z,ry,()=>{k.box('iron',.17,.5,.13);k.box('iron',.17,.13,.36,0,.42,.115);k.box('glow',.1,.008,.18,0,.415,.16);},y);for(let x=-7;x<24;x+=3.4)bol(x,4.75,0,E-.02);for(let z=-1;z>-22;z-=3.6)bol(27.1,z,Math.PI/2,E-.02);for(let x=22;x>-24;x-=3.6)if(x>14||x<8)bol(x,-24.9,Math.PI,E-.02);for(const x of[-18.8,-21.6,-24.4])bol(x,5,0,.12);
   // north side of the road: service building with grey steel doors, then car shades, wall and gate
-  const Z=15.4;strip('paver',-6,14.2,30,Z,-.02,.16);k.box('concrete',36,.17,.16,12,0,14.2);
-  for(const[a,b,z,h]of[[21,30,.35,4.4],[3,21,0,4],[-1,3,.35,4.4]]){k.box('rend',b-a,h,7,(a+b)/2,0,Z+3.5-z);k.box('concrete',b-a+.06,.1,7.06,(a+b)/2,h,Z+3.5-z);}
+  const Z=15.4,ZO=19.7;strip('paver',-6,14.2,21.4,Z,-.02,.16);strip('paver',21.4,11.2,25.3,ZO,-.02,.16);k.box('concrete',27.4,.17,.16,7.7,0,14.2);k.box('concrete',.16,.17,3,21.4,0,12.7);
+  for(const[a,b,z,h]of[[17.2,21.4,.35,4.9],[3,17.2,0,4.6],[-1,3,.35,4.9]]){const d=ZO-Z+z;k.box('rend',b-a,h,d,(a+b)/2,0,ZO-d/2);k.box('concrete',b-a+.06,.1,d+.06,(a+b)/2,h,ZO-d/2);}
   const dd=(x,z,w=2.4,h=2.6,ry=0,y=.12)=>k.at(x,z,ry,()=>{k.box('metal',w+.2,h+.1,.08,0,0,0);for(const s of w>1.5?[-1,1]:[0]){k.box('gdoor',(w>1.5?w/2:w)-.02,h,.1,s*w/4,.02,.012);}k.box('steel',.05,.2,.05,w>1.5?.1:w/2-.12,1.02,.09);k.box('red',.34,.11,.12,0,h+.32,.05);k.box('whiteg',.16,.13,.14,0,h+.31,.06);k.box('red',.12,.16,.05,w/2+.35,1.35,.03);},y);
-  dd(27,Z-.37,2.6,2.7,Math.PI);dd(23,Z-.37,1.1,2.2,Math.PI);dd(17.6,Z-.02,2.6,2.7,Math.PI);dd(12,Z-.02,1,2.2,Math.PI);dd(10.4,Z-.02,1,2.2,Math.PI);dd(6.4,Z-.02,2,2.4,Math.PI);dd(1,Z-.37,2,2.4,Math.PI);for(const x of[20.4,14.6,-.4]){k.rod('metalb',.06,[x,.1,Z-.12-(x<0||x>20?.3:0)],[x,3.7,Z-.12-(x<0||x>20?.3:0)],12);}
+  dd(19.1,Z-.37,2.6,2.7,Math.PI);dd(15,Z-.02,2.6,2.7,Math.PI);dd(11.4,Z-.02,1,2.2,Math.PI);dd(9.8,Z-.02,1,2.2,Math.PI);dd(6.4,Z-.02,2,2.4,Math.PI);dd(1,Z-.37,2,2.4,Math.PI);dd(21.42,17.2,1.1,2.2,Math.PI/2);for(const[x,z]of[[21.1,Z-.47],[13.2,Z-.12],[-.4,Z-.47]]){k.rod('skirt',.05,[x,.1,z],[x,4.2,z],12);}
   const wall=(x0,z0,x1,z1,h=3.2)=>{const L=Math.hypot(x1-x0,z1-z0),ry=-Math.atan2(z1-z0,x1-x0);k.at((x0+x1)/2,(z0+z1)/2,ry,()=>{k.box('rend',L,h,.28);k.box('rend2',L+.02,1,.3);for(let x=-L/2+4;x<L/2;x+=8)k.box('gap',.014,h,.292,x,0,0);for(let x=-L/2+2;x<L/2-.5;x+=3.2)k.box('blackg',.16,.16,.3,x,.62,0);});k.fences.push([x0,z0,x1,z1]);};
-  wall(-1,21.6,-18.4,21.6);wall(-18.4,21.6,-18.4,15);wall(-25.4,15,-31,15);wall(-31,15,-31,-54);wall(-31,-54,37.5,-54);wall(37.5,-54,37.5,2.2);wall(37.5,15.4,30,15.4);k.slab('conc',-18.4,14.2,-1,21.6,0,.1);k.slab('asph',-31,14.2,-18.4,190,-.01,.08);
+  wall(-1,21.6,-18.4,21.6);wall(-18.4,21.6,-18.4,15);wall(-25.4,15,-31,15);wall(-31,15,-31,-54);wall(-31,-54,37.5,-54);wall(37.5,-54,37.5,19.7);k.box('rend',.5,3.3,.5,37.35,0,11.1);wall(-1,19.7,-1,21.6);k.slab('conc',-18.4,14.2,-1,21.6,0,.1);k.slab('asph',-31,14.2,-18.4,190,-.01,.08);
   shades(k,-17,3,20.4,-1,0,5,5.2);gate(k,-26.8,14.7,0,5.4);
   for(const[x,z]of[[-19.1,14.2],[-20,14]])k.box('yellow',.1,1.15,.1,x,0,z);k.box('yellow',.14,2.5,.14,-25.1,0,13.9);k.box('blackg',.3,.32,.2,-25.1,2.2,13.8);k.at(-25.1,13.68,0,()=>k.ball('red',.1,0,2.36,0));
-  // west entry: portal with an island between two sliding gates
-  k.box('rend',.5,3.4,4.6,37.6,0,8.4);k.box('rend',.52,4.4,2.6,37.6,0,8.4);k.box('rend',.5,3.2,1.6,37.6,0,14.8);gate(k,37.1,4.3,Math.PI/2,4.2);gate(k,37.1,9.9,Math.PI/2,3.4);{const S=new THREE.Shape();S.moveTo(0,-2.2);S.lineTo(0,2.2);S.quadraticCurveTo(-2.4,1.8,-2.4,0);S.quadraticCurveTo(-2.4,-1.8,0,-2.2);const g=new THREE.ExtrudeGeometry(S,{depth:.15,bevelEnabled:false});g.rotateX(-Math.PI/2);k.add('paver',g,new THREE.Matrix4().setPosition(37.3,0,8.4));}k.box('yellow',.13,2.4,.13,35.5,0,9.8);k.box('blackg',.2,.32,.3,35.4,2.1,9.8);
+  // main entrance, as in the photos: it faces the street in line with the service building. From the wall inwards: way out with a
+  // sliding gate, the gatehouse on its island, way in with the gate slid open, then the low lodge with the turnstile for people on foot
+  const GZ=11.2,OZ=19.7,groove=(m,x0,x1,z,ry)=>{const L=Math.abs(x1-x0),n=Math.round(L/.62);for(let i=0;i<=n;i++){const q=x0+(x1-x0)*i/n;ry?k.box('skirt',.014,1.05,.014,z,1.5,q):k.box('skirt',.014,1.05,.014,q,1.5,z);}for(const y of[1.48,2.55])ry?k.box('skirt',.014,.014,L,z,y,(x0+x1)/2):k.box('skirt',L,.014,.014,(x0+x1)/2,y,z);};
+  // gatehouse
+  k.box('rend',4.6,3.25,2.2,31,0,GZ+1.1);k.box('rend',2.7,4.1,2.2,30.75,0,GZ+1.1);k.box('rend',4.5,4.1,OZ-GZ-2.2,31.05,0,(OZ+GZ+2.2)/2);k.box('concrete',4.56,.08,OZ-GZ-2.14,31.05,4.1,(OZ+GZ+2.2)/2);k.box('rend2',4.62,.95,2.22,31,0,GZ+1.1);
+  k.box('alu',3.2,1.75,.1,31.2,1.15,OZ);k.box('glassc',3.04,1.59,.06,31.2,1.23,OZ+.035);for(const s of[-1,1])k.box('alu',.07,1.75,.13,31.2+s*1.56,1.15,OZ);k.box('blackg',.3,.32,.03,30.1,2.55,GZ-.005);k.box('red',.14,.18,.08,31.1,2.75,GZ-.03);
+  k.solids.push({x:31.05,z:(GZ+OZ)/2,hw:2.3,hd:(OZ-GZ)/2,ry:0});
+  // sliding gates on the inside: the way out is closed, the way in is slid open behind the gatehouse
+  gate(k,35.35,GZ-.14,0,4.1);gate(k,30.9,GZ-.14,0,4.1);for(const x of[33.1,28.75]){k.box('metal',.36,.42,.26,x,.1,GZ-.4);}k.box('iron',12,.025,.07,31.4,.005,GZ-.14);
+  // round island with the traffic light
+  {const S=new THREE.Shape();S.moveTo(-2.35,0);S.lineTo(2.35,0);S.quadraticCurveTo(2.2,2.5,0,2.5);S.quadraticCurveTo(-2.2,2.5,-2.35,0);const isl=(m,sc,h)=>{const g=new THREE.ExtrudeGeometry(S,{depth:h,bevelEnabled:false,curveSegments:16});g.scale(sc,sc,1);g.rotateX(-Math.PI/2);k.add(m,g,new THREE.Matrix4().setPosition(31,0,GZ-.2));};isl('concrete',1,.15);isl('paver',.94,.156);}
+  k.box('yellow',.13,2.4,.13,30.2,.14,9.9);k.box('blackg',.3,.32,.2,30,2.2,9.86);k.at(30,9.74,0,()=>k.ball('red',.1,0,2.36,0));
+  // lodge for people on foot: low walls, the opening faces the way in
+  const lw=(x0,z0,x1,z1,h=3.3)=>{k.box('rend',Math.max(.35,Math.abs(x1-x0)),h,Math.max(.35,Math.abs(z1-z0)),(x0+x1)/2,0,(z0+z1)/2);k.fences.push([x0,z0,x1,z1]);};
+  lw(25.2,GZ+.18,23.5,GZ+.18,3.25);lw(25.2,GZ+.2,25.2,14.6);lw(25.2,17,25.2,OZ-.18);lw(21.4,OZ-.18,25.37,OZ-.18);k.box('rend',.35,.75,2.4,25.2,2.55,15.8);k.box('rend',1.5,.18,2.8,24.6,3.12,15.8);
+  groove(0,11.4,14.5,25.38,1);groove(0,17.1,19.6,25.38,1);groove(0,-1,25.3,OZ+.24);k.box('rend',22.4,3.3,.22,10.2,0,OZ+.1);k.box('concrete',22.4,.05,.24,10.2,3.3,OZ+.1);
+  // the turnstile: a steel frame, a turning post with bars and a fixed comb
+  k.at(25.1,15.8,Math.PI/2,()=>{for(const x of[-1.12,.2,1.12])k.box('steel',.07,2.5,.07,x,.1,.1);k.box('metal',2.34,.22,1.2,0,2.33,-.3);k.cyl('steel',.05,2.2,-.45,.1,-.35,14);for(let i=0;i<10;i++){const y=.3+i*.2;for(const a of[.4,2.5,4.6])k.rod('steel',.018,[-.45,y,-.35],[-.45+Math.cos(a)*.62,y,-.35+Math.sin(a)*.62],6);k.rod('steel',.018,[.2,y,.1],[1.12,y,.1],6);k.rod('steel',.018,[-1.12,y,.1],[-.98,y,.1],6);}});
+  for(const[x,z]of[[25.9,18.6],[25.95,12]])k.box('yellow',.1,1.15,.1,x,0,z);k.box('concrete',.16,.15,OZ-GZ,25.55,0,(OZ+GZ)/2);k.box('concrete',.16,.15,OZ-GZ,28.65,0,(OZ+GZ)/2);
+  for(const x of[27.1,35.4])k.box('grating',2.4,.014,.5,x,.003,OZ+1.6);
   // garden and pavement along the west wall
   strip('paver',32.6,-24,34.2,1.4,-.02,.15);k.box('concrete',.16,.16,25.4,32.55,0,-11.3);strip('lawn',34.2,-24,37.3,1.4,-.02,.17);[-22,-19.4,-16.4,-13,-9.6,-6.4,-3,-.2].forEach((z,i)=>{palm(k,35.8,z,.12,{h:1.7+(i%3)*.4,stems:5,len:1.6});if(i%3===1)palm(k,36.2,z+1.3,.12,{stems:1,h:7+i*.3,len:2.2,fronds:14,r:.2});});
   // car park behind the building: shades along the wall and one double row in the middle
   shades(k,-26,9,-52.3,1,0);shades(k,-20,4,-39.5,1,1);for(const x of[-28,-14,0,14,28])k.box('grate2',.28,.012,14,x,.002,-46);for(const[x,z]of[[18,-29],[4,-30.5],[30,-8],[16,9.6],[-4,8.4]])k.box('grating',1.5,.014,.75,x,.003,z);
   // the town: flats, a mosque, trees and the high-voltage lines
   flats(k,14,-72,20,13,5,0);flats(k,38,-74,26,13,5,0);flats(k,-14,-86,22,13,5,0,'beige');flats(k,56,-34,24,13,6,-Math.PI/2,'plas');flats(k,58,-62,20,13,5,-Math.PI/2);flats(k,-40,-84,22,13,5,0);
-  k.box('white',62,5.6,14,78,-.05,22);for(let i=0;i<15;i++)for(const y of[1.2,3.7])k.box('dim',3,.9,.1,50+i*4,y,14.98);
+  k.box('white',46,6.4,13,33,-.05,44.5);k.box('concrete',46.2,.2,13.2,33,6.35,44.5);for(let i=0;i<10;i++){const x=12.4+i*4.6;k.box('white',.4,5.2,.4,x-2.3+.0,-.05,37.9);k.box('dim',3.8,.85,.1,x,3.7,37.98);k.box('alu',3.8,.05,.12,x,4.1,37.97);if(i===4||i===7)k.box('louvre',3.6,3,.1,x,0,37.97);else k.box('dim',3,1.1,.1,x,1.2,37.98);}
   for(const[x,z]of[[-72,6],[-66,-6]]){k.cyl('sandw',1.5,9,x,0,z,14);k.cyl('sandw',1.9,.5,x,9,z,14);k.cyl('sandw',1.05,6,x,9.5,z,14);k.cyl('sandw',1.5,.4,x,15.5,z,14);k.cyl('sandw',.65,3,x,15.9,z,12);k.ball('sandw',.8,x,19.4,z,1,1.3,1);k.rod('metal',.06,[x,20,z],[x,21.6,z],6);}k.box('sandw',13,6,13,-73,0,-1);k.ball('sandw',4.6,-73,6.4,-1);
-  const Y=[[24,40,27],[-14,46,27],[70,52,30],[108,40,28],[-60,56,28]];for(const p of Y)pylon(k,...p);lines(k,Y[4],Y[1]);lines(k,Y[1],Y[0]);lines(k,Y[0],Y[2]);lines(k,Y[2],Y[3]);
+  const Y=[[-8,38,27],[4,70,27],[13,96,27],[100,98,27],[-60,56,28]];for(const p of Y)pylon(k,...p);lines(k,Y[4],Y[0]);lines(k,Y[0],Y[1]);lines(k,Y[1],Y[2]);
   // the building itself, turned so that its front faces the road
   k.at(24,0,Math.PI,()=>{LV.forEach(([y,h],f)=>{storey(k,f,y+E,h,'sew',{});storey(k,f,y+E,h,'n',f?{}:{open:1});});crown(k,E);
     k.part='bld';for(const[w,d,x,z]of[[48,.3,24,.15],[48,.3,24,20.85],[.3,21,.15,10.5],[.3,21,47.85,10.5]])k.box('band',w,1.35,d,x,T,z);
@@ -133,4 +151,4 @@ export function whole(k,floors){const E=.85,T=ROOF+E;
   rail(k,[X-3.3,E,1.35],[-25.6,.48,1.35]);rail(k,[X-3.3,E,2.75],[-25.6,.48,2.75]);rail(k,[X-3.6,.12,4.3],[-25.6,.48,4.3]);rail(k,[-27.15,.48,1.35],[-27.15,.48,4.3]);rail(k,[-25.6,.48,1.35],[-27.15,.48,1.35]);rail(k,[-25.6,.48,4.3],[-27.15,.48,4.3]);for(const s of[-1,1]){rail(k,[X+s*2.56,E,.6],[X+s*2.56,E,2.5]);rail(k,[X+s*2.56,E,2.5],[X+s*2.56,.14,4.3]);}
   revolving(k,X,.05,E);k.part='bld';for(const s of[-1,1])k.box('clear',.36,2.6,.012,X+s*1.31,E,-.16);k.box('alu',3,.09,.14,X,E+2.6,-.16);k.part='';
   for(const p of[[17,8,13.6],[0,8,13.6],[-15,7.5,12.5],[35,9,-8]])k.lamps.push(new THREE.Vector3(...p));
-  k.zone('route',-31,6.8,37,14,'Site road');k.zones.at(-1).soft=1;k.zones.at(-1).msg=['Keep the road open','Leave at least 4 m free for cars and the fire engine.'];k.zone('route',X-1.9,.2,X+1.9,4.4,'Main door');k.zones.at(-1).msg=['Keep the door free','Leave the steps and the door open for guests.'];k.zone('live',-90,30,120,75,'High-voltage lines');k.zone('live',3,Z-.6,30,Z+7,'Service rooms');}
+  k.zone('route',-31,6.8,37,14,'Site road');k.zones.at(-1).soft=1;k.zones.at(-1).msg=['Keep the road open','Leave at least 4 m free for cars and the fire engine.'];k.zone('route',X-1.9,.2,X+1.9,4.4,'Main door');k.zones.at(-1).msg=['Keep the door free','Leave the steps and the door open for guests.'];k.zone('live',-90,31.5,120,75,'High-voltage lines');k.zone('live',-1,Z-.6,21.4,ZO,'Service rooms');k.zone('route',25.6,8,28.6,21,'Way in');k.zones.at(-1).msg=['Keep the gate open','Cars come in here. Leave the lane free.'];k.zone('route',33.4,8,37.3,21,'Way out');k.zones.at(-1).msg=['Keep the gate free','Cars leave here. Leave the lane free.'];}
