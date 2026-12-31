@@ -25,6 +25,6 @@ export function makeLook(ren){
   }`});
   const mB=new THREE.ShaderMaterial({uniforms:U,vertexShader:VS,fragmentShader:mC.fragmentShader,depthTest:false,depthWrite:false,transparent:true});mB.blending=THREE.CustomBlending;mB.blendSrc=THREE.SrcAlphaFactor;mB.blendDst=THREE.OneMinusSrcAlphaFactor;
   let fl=0,qk=false;
-  return{set quick(v){qk=v;},set real(o){U.ed.value=o?.12:1;fl=o?.floor||0;U.fy.value=o?.y||0;},size(w,h,px){const W=Math.max(2,w*px|0),H=Math.max(2,h*px|0),s=px>1.3?.5:.75;rt.setSize(W,H);ao.setSize(W*s|0,H*s|0);U.sz.value.set(W,H);U.az.value.set(W*s|0,H*s|0);},
+  return{rt,set quick(v){qk=v;},set real(o){U.ed.value=o?.12:1;fl=o?.floor||0;U.fy.value=o?.y||0;},size(w,h,px){const W=Math.max(2,w*px|0),H=Math.max(2,h*px|0),s=px>1.3?.5:.75;rt.setSize(W,H);ao.setSize(W*s|0,H*s|0);U.sz.value.set(W,H);U.az.value.set(W*s|0,H*s|0);},
     render(scene,c,night,out=null,al=1,fr=0){U.fr.value=fr;U.fl.value=out&&!(qk&&al===1&&fr===0)?fl:0;U.al.value=al;U.iv.value.copy(c.matrixWorld);U.pj.value.copy(c.projectionMatrix);ren.setRenderTarget(rt);ren.clear();ren.render(scene,c);U.iv.value.copy(c.matrixWorld);U.pj.value.copy(c.projectionMatrix);U.ip.value.copy(c.projectionMatrixInverse);U.f.value=c.projectionMatrix.elements[5]*.5;U.n.value=c.near;U.r.value=c.far;U.k.value=night?.75:1;
       const cl=ren.autoClear;q.material=mA;ren.setRenderTarget(ao);ren.render(sc,cam);q.material=al<1?mB:mC;ren.setRenderTarget(out);if(al<1)ren.autoClear=false;ren.render(sc,cam);ren.autoClear=cl;}};}
