@@ -1,0 +1,10 @@
+// Site sounds made in the browser: wind, a distant engine, the truck with its alarm, the forklift.
+let A=null,out,src={};export let on=true;
+const noise=()=>{const b=A.createBuffer(1,A.sampleRate*3,A.sampleRate),d=b.getChannelData(0);let l=0;for(let i=0;i<d.length;i++){l=l*.6+(Math.random()*2-1)*.4;d[i]=l;}const s=A.createBufferSource();s.buffer=b;s.loop=true;s.start();return s;};
+const chain=(...n)=>{for(let i=0;i<n.length-1;i++)n[i].connect(n[i+1]);return n[n.length-1];},G=v=>{const g=A.createGain();g.gain.value=v;return g;},F=(t,f,q=1)=>{const x=A.createBiquadFilter();x.type=t;x.frequency.value=f;x.Q.value=q;return x;};
+function engine(hz){const m=G(0),am=G(.6);for(const[t,k,v]of[['sawtooth',1,.5],['triangle',.5,.9],['sawtooth',2.02,.18]]){const o=A.createOscillator();o.type=t;o.frequency.value=hz*k;const j=A.createOscillator(),jg=G(hz*.012);j.frequency.value=.7+k;chain(j,jg,o.frequency);j.start();o.start();chain(o,F('lowpass',230),G(v),am);}const l=A.createOscillator(),lg=G(.22);l.frequency.value=hz/4;chain(l,lg,am.gain);l.start();chain(noise(),F('bandpass',330,.5),G(.9),am);chain(am,m,out);return m;}
+export function wake(){if(!on)return;try{if(!A){A=new(window.AudioContext||window.webkitAudioContext)();out=G(.5);out.connect(A.destination);src.truck=engine(34);src.fork=engine(43);src.far=engine(27);src.far.gain.value=.018;src.beep=G(0);src.bk=G(0);const o=A.createOscillator();o.type='triangle';o.frequency.value=1150;o.start();chain(o,src.bk,src.beep,out);const w=G(.06),l=A.createOscillator(),lg=G(.03);l.frequency.value=.11;chain(l,lg,w.gain);l.start();chain(noise(),F('lowpass',300),w,out);}A.resume?.();}catch{A=null;}}
+export function setOn(v){on=v;if(v)wake();else A?.suspend?.();}
+export const rest=()=>A?.suspend?.();
+export const duck=v=>{if(A)out.gain.setTargetAtTime(v?.13:.5,A.currentTime,.2);};
+export function site(k,d,rev){if(!A||!on||A.state!=='running')return;const T=A.currentTime,n=Math.min(1,Math.pow(6/Math.max(6,d),1.5)),S=(q,v)=>src[q].gain.setTargetAtTime(v,T,.18);S('truck',k==='truck'?n*.2:0);S('fork',k==='fork'?n*.2:0);S('beep',k==='truck'&&rev?n*.07:0);src.bk.gain.setTargetAtTime((T%1.05)<.5?1:0,T,.006);}

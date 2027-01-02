@@ -1,0 +1,15 @@
+3D models, sky and surface photos used in Site Ready. All were resized, split into moving parts and recompressed for this app.
+
+CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/)
+- Truck crane: based on "Ural KS3574 / interior" by Basic Hsu (Hsu.Pei.Ge), https://sketchfab.com/3d-models/317c5dbcad974d9f99efd079060d4344 . Changes: repainted yellow, lettering removed, split into parts, boom sections added.
+- Forklift: based on "Forklift Truck" by louis-muir, https://sketchfab.com/3d-models/forklift-truck-060f3f8bc7de4e6ca2f348d414702e9d . Changes: forks split from the body.
+- Pickup: based on "Conquer '89 Pickup" by Daniel Zhabotinsky, https://sketchfab.com/3d-models/6c48c94be8974dc7a5932f697c0ba68f
+- Pallets: based on "Wooden Pallets" by Erroratten, https://sketchfab.com/3d-models/wooden-pallets-dba5c00928cd400796d9f6fffdd724b3
+- Cartons: based on "Set of Cardboard Boxes" by NotAnotherApocalypticCo., https://sketchfab.com/3d-models/set-of-cardboard-boxes-8986ba512f704ac5b253286a0d1ad8bb
+
+CC0 1.0 (public domain)
+- Dump truck by cosmic.cinder589, Meshy community.
+- Sky (Kloofendal 48d Partly Cloudy Pure Sky), asphalt, concrete, dirt, gravel and plywood surfaces, generator, cabinets, drums, concrete barrier, flood lights, fire extinguisher, gas cylinder and hand truck: Poly Haven, https://polyhaven.com
+- Traffic cone: BlendKit photoscan.
+
+People: Microsoft Rocketbox library, MIT licence, see people/LICENSE.txt.

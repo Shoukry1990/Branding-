@@ -27,6 +27,10 @@ Open an area, press Walk here, then VR mode.
 - **Headset** (Meta Quest browser, Safari on Apple Vision Pro, or a headset connected to a computer): needs the site on `https://`. If you embed the site in another page, the frame needs `allow="xr-spatial-tracking"`.
 - **Phone in a cardboard-style viewer:** needs `https://` for the motion sensor.
 
+## Site Ready 360
+
+`site-ready-360/` is a separate proof of concept: safety hazards inside 360° site photos, with a guided demo, a test and VR. Open it at `/site-ready-360/`. The HSE team must approve its content before it is used for site access.
+
 ## Where saved work is kept
 
 Unless you connect a shared database, designs, vendors and history are kept in each visitor's own browser. They are not shared between people or devices, and clearing browser data removes them. Use "Save a backup" at the bottom of the home page to keep a copy or move it.

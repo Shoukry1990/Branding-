@@ -1,0 +1,32 @@
+// Site machines, built at real size in metres. Front is +z. Every function returns a group with its moving parts named.
+import { THREE, Kit } from './kit.js';
+import { part, put } from './models.js';
+const V=(x,y,z)=>new THREE.Vector3(x,y,z),PI=Math.PI;
+export function addMats(m){const S=(c,o={})=>new THREE.MeshStandardMaterial({color:c,roughness:.6,...o});
+  Object.assign(m,{plant:S('#d99a1c',{roughness:.5,metalness:.05}),plantk:S('#23262b',{roughness:.55}),rub:S('#1b1c1e',{roughness:.92}),hub:S('#d9dcde',{roughness:.4,metalness:.35}),crw:S('#f0f1f2',{roughness:.32}),crr:S('#c8161d',{roughness:.34}),tipb:S('#2f4f7c',{roughness:.5,metalness:.15}),ctn:S('#b98a58',{roughness:.95}),tape:S('#d9c59c',{roughness:.5}),film:S('#cfd8dd',{roughness:.25,metalness:.1}),glz:new THREE.MeshStandardMaterial({color:'#5d7480',roughness:.08,metalness:.4,transparent:true,opacity:.5,side:2}),
+    ply:S('#b88d5c',{roughness:.9}),timb:S('#a98353',{roughness:.95}),clay:S('#9a6f49',{roughness:1}),clayd:S('#6f4d33',{roughness:1}),sheet:S('#7b6f66',{roughness:.7,metalness:.35}),orn:S('#ff6a13',{roughness:.6}),wht:S('#f6f7f7',{roughness:.6}),grn:S('#12813c',{roughness:.6}),fibre:S('#ffd21f',{roughness:.5}),alum:S('#cfd5d9',{roughness:.3,metalness:.75}),mud:S('#5a4230',{roughness:.35}),glowr:S('#ff3026',{emissive:'#ff2a1a',emissiveIntensity:1.6}),glowa:S('#ffb020',{emissive:'#ff9a10',emissiveIntensity:1.8}),glowg:S('#35d060',{emissive:'#17b045',emissiveIntensity:1.2})});return m;}
+export const mk=(mats,fn)=>{const k=new Kit(mats);fn(k);const g=k.build(0);return g;};
+export function pallet(k,x,y,z,ry=0){put(k,'pallet',x,y,z,ry,[1.18,1,.98]);}
+// n rows of the old height (0.44 m), filled with real cartons
+export function cartons(k,n,x=0,y=0,z=0){const R=Math.ceil(n*.44/.352);for(let l=0;l<R;l++)for(let i=0;i<4;i++)for(let j=0;j<2;j++){const a=((l*7+i*3+j*5)%7-3)*.004,f=(l+i+j)%2?Math.PI:0;put(k,'box1',x-.43+i*.287+a,y+.14+l*.352,z-.285+j*.57-a,f+a*3,1.3);}}
+// one machine from the detailed model; the group has its moving parts named
+export function forklift(mats){const G=new THREE.Group(),s=1.08,body=part('forklift','body'),inner=part('forklift','mast'),car=new THREE.Group(),f=part('forklift','car');car.add(f);f.position.y=-.1;const M=new THREE.Group();M.scale.setScalar(s);M.add(body,inner,car);G.add(M);
+  G.lift=h=>{car.position.y=h/s;inner.position.y=Math.max(0,h/s-.75)*.62;};G.lift(.06);G.car=car;G.loadZ=1.36;G.seat=[0,.5,-.34];return G;}
+export function tipper(mats){const G=new THREE.Group(),d=part('dump','dump');d.rotation.y=PI;d.scale.setScalar(1.09);G.add(d,mk(mats,k=>{for(let i=0;i<4;i++)k.heap(i%2?'clay':'clayd',(i%2-.5)*.4,-2.7+i*1,1.08,.52,i+2);}));G.children[1].position.y=2.05;return G;}
+// telescopic truck crane. slew and boom angle in radians, len in metres. The turntable stands on the group's own origin
+export function crane(mats,{slew=0,ang=1,len=16,rope=8,soft=-1,pads=true}={}){const G=new THREE.Group(),LG=[[-3,2.6],[3,2.6],[-3,-1.75],[3,-1.75]],L=len-.35;
+  const ca=part('crane','carrier');ca.position.set(.04,0,2.49);G.add(ca,mk(mats,k=>{for(const z of[2.6,-1.75]){k.box('plantk',2.3,.3,.3,0,.72,z);for(const s of[-1,1]){k.box('plant',2,.24,.26,s*2.05,.75,z);for(let i=0;i<3;i++)k.box('plantk',.13,.245,.265,s*(1.55+i*.42),.75,z,0,0,0);}}
+    LG.forEach(([x,z],i)=>{const d=i===soft?-.16:0,t=i===soft?0:pads?.16:0;k.box('plant',.26,.62,.28,x,.62,z);k.rod('hub',.075,[x,.7,z],[x,.12+t+d,z],16);k.cyl('plantk',.24,.07,x,.02+t+d,z,26);k.cyl('plantk',.13,.06,x,.09+t+d,z,20);if(t)for(let q=0;q<5;q++)k.box('timb',1.3,.14,.25,x,.02,z-.52+q*.26);});}));
+  const top=new THREE.Group(),up=part('crane','upper'),boom=new THREE.Group(),b0=part('crane','boom'),hd=part('crane','head');up.position.y=1.5;boom.position.set(0,2.95,-.81);b0.position.set(0,0,0);hd.position.set(0,.1,L-.5);
+  boom.add(b0,hd,mk(mats,k=>{const s=[[.38,.5,7.3,L*.68],[.31,.42,L*.64,L-.55]];for(const[w,h,a,b]of s){k.box('plant',w,h,b-a+.4,0,.11-h/2,(a+b)/2-.1);k.box('plantk',w*1.14,h*1.1,.12,0,.11-h*.55,b);}k.rod('steel',.012,[.02,.42,-.5],[.02,.5,L+.1],6);}));top.add(up,boom);G.add(top);
+  const cyl=mk(mats,k=>{k.rod('plant',.13,[0,0,0],[0,0,1.75],20);k.rod('hub',.085,[0,0,1.75],[0,0,3.1],18);});cyl.position.set(0,2.05,.35);top.add(cyl);
+  const hook=new THREE.Group(),hb=mk(mats,k=>{for(const s of[-1,1]){k.box('plant',.05,.5,.34,s*.13,-.52,0);for(let i=0;i<3;i++)k.box('plantk',.056,.07,.345,s*.13,-.47+i*.15,0,0,0,0);}k.rod('hub',.15,[-.09,-.22,0],[.09,-.22,0],28);k.rod('steel',.035,[-.17,-.22,0],[.17,-.22,0],14);k.box('plantk',.22,.14,.14,0,-.62,0);k.rod('steel',.035,[0,-.6,0],[0,-.76,0],12);k.add('steel',new THREE.TorusGeometry(.1,.032,12,26,4.5),new THREE.Matrix4().makeRotationZ(2.35).setPosition(0,-.87,0));});const line=new THREE.Mesh(new THREE.CylinderGeometry(.011,.011,1,6).translate(0,.5,0),mats.steel),l2=line.clone();line.position.x=-.07;l2.position.x=.07;line.castShadow=l2.castShadow=true;hook.add(hb,line,l2);G.add(hook);
+  G.top=top;G.boom=boom;G.hook=hook;G.rope=rope;
+  G.set=(sl,an,rp=G.rope)=>{top.rotation.y=sl;boom.rotation.x=-an;G.rope=rp;const r=-.81+Math.cos(an)*L+Math.sin(an)*.1,h=2.95+Math.sin(an)*L-.2;G.tip=V(Math.sin(sl)*r,h,Math.cos(sl)*r);hook.position.set(G.tip.x,h-rp,G.tip.z);hook.rotation.y=sl;line.scale.y=l2.scale.y=rp;const a=V(0,2.05,.35),b=V(0,2.95+Math.sin(an)*3.6-.25*Math.cos(an),-.81+Math.cos(an)*3.6+.25*Math.sin(an)),d=b.sub(a);cyl.rotation.x=-Math.atan2(d.y,d.z);cyl.scale.z=d.length()/3.1;};
+  G.set(slew,ang,rope);return G;}
+export function barrier(k,x0,z0,x1,z1){const dx=x1-x0,dz=z1-z0,L=Math.hypot(dx,dz),n=Math.max(1,Math.round(L/2)),ry=-Math.atan2(dz,dx);for(let i=0;i<n;i++)k.at(x0+dx*(i+.5)/n,z0+dz*(i+.5)/n,ry,()=>{const w=L/n-.06;for(const s of[-1,1]){k.rod('orn',.022,[s*w/2,.02,0],[s*w/2,1.06,0],8);k.box('plantk',.05,.03,.5,s*w/2,0,0);}for(const y of[.18,1.04])k.rod('orn',.02,[-w/2,y,0],[w/2,y,0],8);const m=Math.round(w/.13);for(let j=1;j<m;j++)k.rod('orn',.007,[-w/2+w*j/m,.18,0],[-w/2+w*j/m,1.04,0],5);for(let j=0;j<5;j++)k.box(j%2?'wht':'crr',w*.13,.14,.02,-w*.26+j*w*.13,.72,.012);});}
+export function cone(k,x,z){put(k,'cone',x,0,z,x*7+z*3,1.35);}
+export function gasBottle(k,x,z,mat='crr',lie=0){put(k,'gas',x,0,z,lie*5,1.5);}
+export function drum(k,x,z,mat='crr'){put(k,mat==='blue'?'barrel_blue':'barrel_red',x,0,z,x*9+z);}
+export function extinguisher(k,x,z){put(k,'ext',x,0,z,2.6);}
+export function ladderGeo(k,mat,L,w=.42){for(const s of[-1,1])k.box(mat,.03,L,.075,s*w/2,0,0);for(let y=.28;y<L;y+=.28)k.rod(mat,.015,[-w/2,y,0],[w/2,y,0],8);}
